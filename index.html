@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Crazy Cat Courier — Mio's first delivery</title>
-<meta name="description" content="A voxel 3D delivery game in New York: Mio, a cat courier and devoted dad, races his little moto through a living blocky city to care for his baby and pay the hospital where his beloved kitty sleeps in a coma. Free browser game, English first with PT/EN.">
+<title>Crazy Cat Courier — Mio, Mia &amp; Kaleno · 10 chapters</title>
+<meta name="description" content="A voxel 3D delivery game in New York: Mio, a cat courier and devoted dad, races his little moto through living blocky cities to care for baby Kaleno and pay the hospital where his beloved Mia sleeps in a coma — 10 chapters to their wedding. Free browser game, English first with PT/EN.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f5b301">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -69,14 +69,26 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 #volRange{width:104px;accent-color:#8ee63a;cursor:pointer}
 #fade{position:fixed;inset:0;background:#000;z-index:50;opacity:0;pointer-events:none;transition:opacity .45s}
 #tapNext{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:27;display:none}
+#chapterGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
+.chapterBtn{border:3px solid #222;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-weight:900;font-size:13px;line-height:1.25;cursor:pointer;box-shadow:3px 3px 0 #222;text-align:left}
+.chapterBtn small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.chapterBtn.done{background:#d8ffd8}.chapterBtn.current{background:#ffe27a}
+.chapterBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #222}
+.btnRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#rain{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;opacity:.5;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(190,220,255,.55) 19px 20px,transparent 21px 42px);animation:rainfall .35s linear infinite}
+@keyframes rainfall{from{background-position:0 0}to{background-position:-28px 90px}}
+#finalPhrase{font-size:34px;font-weight:900;line-height:1.15;margin:10px 0}
+@media(max-width:640px){#chapterGrid{grid-template-columns:1fr 1fr}.chapterBtn{font-size:12px;padding:8px}.card{padding:16px}.card h1{font-size:29px}#finalPhrase{font-size:27px}}
 @media(max-width:640px){#logo{font-size:13px}#logo small{display:none}#objective{font-size:12px;top:62px;left:calc(50% + 58px);max-width:calc(100vw - 142px);padding:6px 9px}.chip{font-size:13px}#btnPhone{bottom:238px}#miniMap{width:108px;height:108px;top:60px}#hud{top:176px}#supportBtn{font-size:11px;padding:5px 7px;white-space:nowrap}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="grade"></div>
+<div id="rain"></div>
+<div id="night" style="position:fixed;inset:0;z-index:6;pointer-events:none;display:none;background:linear-gradient(180deg,rgba(10,16,52,.62),rgba(10,16,52,.28) 55%,rgba(6,10,34,.5))"></div>
 <div id="topbar">
-  <div id="logo">🐱 CRAZY CAT COURIER<small id="logoSub">Mio's first delivery · New York</small></div>
+  <div id="logo">🐱 CRAZY CAT COURIER<small id="logoSub">Mio &amp; Mia · 10 chapters</small></div>
   <div class="sp"></div>
   <button class="pill" id="btnLang">🇧🇷 PT</button>
   <button class="pill" id="btnSound" aria-label="Volume" aria-expanded="false" title="Volume">🔊</button>
@@ -111,8 +123,9 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
   <div class="card">
     <div style="font-size:52px">🐱🏍️</div>
     <h1>CRAZY CAT<br>COURIER</h1>
-    <p id="titleSub"><b>Level 1 — Mio's first delivery</b><br>Mio's beloved kitty is in a coma in the hospital. Every delivery pays her hospital bill and buys milk for their baby — and by year's end, they must marry. Ride, Mio, ride! 💚</p>
-    <button class="bigbtn" id="btnPlay">▶ PLAY</button>
+    <p id="titleSub"><b>10 chapters — Mio, Mia &amp; baby Kaleno</b><br>Mia is in a coma in the hospital. Every delivery pays her hospital bill and cares for Kaleno — and by year's end, Mio and Mia must marry. Ride, Mio, ride! 💚</p>
+    <div class="btnRow"><button class="bigbtn" id="btnPlay">▶ PLAY</button>
+    <button class="bigbtn" id="btnChapters" style="background:#8ee63a">🗂️ CHAPTERS</button></div>
     <p style="font-size:13px;opacity:.75" id="titleCtl">Joystick + GAS button · keyboard: WASD / arrows + Shift = turbo</p>
   </div>
 </div>
@@ -120,10 +133,33 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 <div class="overlay" id="endScreen" style="display:none">
   <div class="card">
     <div style="font-size:48px">🍼💚</div>
-    <h2 id="endTitle">Level 1 complete!</h2>
+    <h2 id="endTitle">Chapter complete!</h2>
     <p id="endStats"></p>
-    <p id="endNext">📱 Ring ring… a new delivery! Level 2 is coming soon — more deliveries, more hospital goals, and a wedding promised by year's end… 💚</p>
-    <button class="bigbtn" id="btnAgain">↻ PLAY AGAIN</button>
+    <p id="endNext"></p>
+    <div class="btnRow"><button class="bigbtn" id="btnNextChapter">▶ NEXT CHAPTER</button>
+    <button class="bigbtn" id="btnAgain" style="background:#fff">↻ PLAY AGAIN</button>
+    <button class="bigbtn" id="btnMenu" style="background:#8ee63a">🗂️ CHAPTERS</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="chapterScreen" style="display:none">
+  <div class="card" style="max-width:560px;max-height:92vh;overflow:auto">
+    <div style="font-size:40px">🐱💚🐱</div>
+    <h2 id="chapterTitle">Choose a chapter</h2>
+    <p id="chapterSub" style="font-size:14px">Mio &amp; Mia's story — bigger city, more deliveries and more police every chapter.</p>
+    <div id="chapterGrid"></div>
+    <button class="bigbtn" id="btnChapterBack" style="background:#fff;font-size:16px;padding:10px 20px">← BACK</button>
+  </div>
+</div>
+
+<div class="overlay" id="finalScreen" style="display:none;background:rgba(8,12,34,.35)">
+  <div class="card">
+    <div style="font-size:52px">💍🌙🐱🐱</div>
+    <div id="finalPhrase">Mio and Mia will return soon</div>
+    <p id="finalSub">Mio, Mia &amp; baby Kaleno — happily ever after… for now. 💚</p>
+    <p id="finalStats"></p>
+    <div class="btnRow"><button class="bigbtn" id="btnFinalChapters">🗂️ CHAPTERS</button>
+    <button class="bigbtn" id="btnFinalAgain" style="background:#fff">↻ PLAY AGAIN</button></div>
   </div>
 </div>
 
@@ -156,50 +192,163 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 /* ---------- i18n (English first, PT/EN button) ---------- */
 let lang="en";
 const L={
-en:{logoSub:"Mio's first delivery · New York",support:"Support the creator",gas:"GAS!",turbo:"TURBO",gps:"tap!",
+en:{logoSub:"Mio & Mia · 10 chapters",support:"Support the creator",gas:"GAS!",turbo:"TURBO",gps:"tap!",
  qAuto:"✨ AUTO",qUltra:"✨ ULTRA",qHigh:"✨ HIGH",qOpt:"✨ SMOOTH",qTitle:"Graphics quality",
- titleSub:"<b>Level 1 — Mio's first delivery</b><br>Mio's beloved kitty is in a coma in the hospital. Every delivery pays her hospital bill and buys milk for their baby — and by year's end, they must marry. Ride, Mio, ride! 💚",
+ titleSub:"<b>10 chapters — Mio, Mia & baby Kaleno</b><br>Mia is in a coma in the hospital. Every delivery pays her hospital bill and cares for Kaleno — and by year's end, Mio and Mia must marry. Ride, Mio, ride! 💚",
  play:"▶ PLAY",titleCtl:"Round joystick + GAS/TURBO · mini-map top-left · keyboard: WASD / arrows + Shift",
  mapTitle:"📱 Mio's GPS — New York",mapLegend:"🐱 you · ⭐ delivery · 🟩 alley · 🚆 train · 🚓 police",closeMap:"✕ CLOSE",
  payLbl:"💚 Payment received!",balance:"Balance: ",
- objPickup:"📦 Pick up the package at the bakery!",objDeliver:"🍕 Deliver it to Mrs. Rabbit's house!",objMarket:"🥛 Buy milk at the market stand!",objHome:"🏠 Take the milk home to your baby!",
+ objPickup:"📦 Pick up the package at the bakery!",objDeliver:"🍕 Deliver it to Mrs. Rabbit's house!",objMarket:"🥛 Buy milk at the market stand!",objHome:"🏠 Take the milk home to Kaleno!",
  hintJoy:"🕹️ Move the joystick to ride!",hintGas:"Hold the green GAS button to go faster!",hintTurbo:"🔥 Turbo is charged — tap TURBO on the straight!",hintGps:"📱 Tap the mini-map or Mio's phone to open the GPS!",hintPolice:"🚓 Police! Hide behind the big truck and stop!",hintTrain:"🚆 Ride up the ramp, steer onto the train roof!",police:"Hey! Slow down, crazy cat! 🚓",policeConfused:"Huh? Where did the yellow jacket go? 🤔",mioDisguise:"Red jacket, red helmet… nobody saw me! 😎",trainRide:"Train roof express! Woo-hoo! 🚆🐱",
- intro1:"Zzz… our baby is sleeping, my love. 💤",intro2:"You're going to pull through. I know it. 💚",introMiss:"I miss you so much… I'm taking care of our baby. 🥺",introMarry:"Wake up soon — by year's end, we must marry. 💍",intro3:"The fridge is almost empty… and today's hospital bill is due. 🏥",
+ intro1:"Zzz… Kaleno is sleeping, Mia, my love. 💤",intro2:"Mia, you're going to pull through. I know it. 💚",introMiss:"I miss you so much… I'm taking care of Kaleno. 🥺",introMarry:"Wake up soon — by year's end, we must marry. 💍",intro3:"The fridge is almost empty… and today's hospital bill is due. 🏥",
  intro4:"Day, medicine, nurses — I'll pay it all, delivery by delivery! 🏍️",intro5:"Let's go! For you two! Thumbs up! 👍",
- ring:"📱 Ring ring! A delivery — hospital money!",baker:"Mio! Hot package — and give your girl a hug from us! 🍕💚",mioGot:"Got it! Fast as lightning, for her! ⚡",
- rabbit:"Thank you, Mio! How is she today? 💚",mioPizza:"Still sleeping… but she'll wake up. Oh — I ate one slice. 😅",rabbit2:"Ha! Crazy cat. Extra tip for the hospital!",
- mioMilk:"Now… milk for our baby! 🥛",market:"Fresh milk for the little one! Tell her we pray for her! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Here you go, my little star. Mommy will wake up. 💚",
+ ring:"📱 Ring ring! A delivery — hospital money!",baker:"Mio! Hot package — and give Mia a hug from us! 🍕💚",mioGot:"Got it! Fast as lightning, for her! ⚡",
+ rabbit:"Thank you, Mio! How is Mia today? 💚",mioPizza:"Still sleeping… but she'll wake up. Oh — I ate one slice. 😅",rabbit2:"Ha! Crazy cat. Extra tip for the hospital!",
+ mioMilk:"Now… milk for Kaleno! 🥛",market:"Fresh milk for Kaleno! Tell Mia we pray for her! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Here you go, Kaleno, my little star. Mommy Mia will wake up. 💚",
  hospitalGoal:left=>`🏥 Hospital: $${left.toFixed(2)} to go`,hospitalPaid:"🏥 Today's hospital bill PAID! 💚",
  hudCoins:"🪙 Coins",hudMoney:"💵 Money",hudHospital:"🏥 Hospital",
  hudCoinsDetail:c=>`${c} coins collected · each coin chips $0.10 off the hospital bill`,hudMoneyDetail:m=>`$${m.toFixed(2)} earned`,hudHospitalDetail:left=>left<=0?"Today's hospital bill PAID! 💚":`$${left.toFixed(2)} to go`,
- phoneHospital:"📱 Hospital: today's bill is ready, Mio. 🏥",phoneBaby:"📱 Reminder: baby's bottle time soon! 🍼",phoneJob:"📱 Ring ring! Another delivery — more hospital money!",
- doctor1:"Good news: today's bill is fully paid. Day, medicine, nurses. ✅",nurse:"She squeezed your paw, Mio. She hears you. 💚",mioHospital:"I'm here, my love. Every delivery brings you closer. 🥺",doctor2:"Keep visiting at night. Love is medicine too. 💚",mioPromise:"By year's end we marry — that's a promise! 💍",
- endTitle:"Level 1 complete!",endNext:"📱 Ring ring… another delivery! Level 2 is coming: more hospital goals, more crazy rides — and a wedding promised by year's end. 💚",
+ phoneHospital:"📱 Hospital: today's bill is ready, Mio. 🏥",phoneBaby:"📱 Reminder: Kaleno's bottle time soon! 🍼",phoneJob:"📱 Ring ring! Another delivery — more hospital money!",
+ doctor1:"Good news: today's bill is fully paid. Day, medicine, nurses. ✅",nurse:"Mia squeezed your paw, Mio. She hears you. 💚",mioHospital:"I'm here, my love. Every delivery brings you closer. 🥺",doctor2:"Keep visiting at night. Love is medicine too. 💚",mioPromise:"By year's end we marry — that's a promise! 💍",
+ endTitle:"Chapter complete!",endNext:"📱 Ring ring… another delivery! Level 2 is coming: more hospital goals, more crazy rides — and a wedding promised by year's end. 💚",
  again:"↻ PLAY AGAIN",stats:(c,m,t,hp,hg)=>`🪙 Coins: <b>${c}</b> · 💵 Earned: <b>$${m.toFixed(2)}</b><br>🏥 Hospital today: <b>$${hp.toFixed(2)} / $${hg.toFixed(2)}</b> ${hp>=hg?"✅ PAID":""}<br>⏰ Delivery time: <b>${t}</b>`,
- late:"A little late, but delivered with love! 💚",ontime:"On time! Extra tip! ⭐",tapNext:"▶ tap"},
-pt:{logoSub:"Primeira entrega do Mio · Nova York",support:"Apoiar o criador",gas:"ACELERA!",turbo:"TURBO",gps:"toca!",
+ late:"A little late, but delivered with love! 💚",ontime:"On time! Extra tip! ⭐",tapNext:"▶ tap",
+ chapters:"🗂️ CHAPTERS",chooseChapter:"Choose a chapter",chapterSub:"Mio & Mia's story — bigger city, more deliveries and more police every chapter. All chapters open; ✅ = finished.",
+ back:"← BACK",nextChapter:"▶ NEXT CHAPTER",menu:"🗂️ CHAPTERS",playChapter:n=>"▶ PLAY CHAPTER "+n,
+ chapterDone:n=>"Chapter "+n+" complete! 🎉",chapterCard:(n,city,del,pol)=>city+" · "+del+(del===1?" delivery":" deliveries")+" · 🚓 "+pol,
+ objPickupG:(n,total,item)=>"📦 Delivery "+n+"/"+total+": pick up the "+item+"!",
+ objDeliverG:(n,total)=>"⭐ Delivery "+n+"/"+total+": take it to the customer!",
+ objFinalHome:"🏠 Take everything home to Kaleno!",objHospital:"🏥 Rush to Mia's hospital!",objChurch:"💒 Get to the church — Mia is waiting!",
+ pickupTalk:"Mio! Right on time. For Mia and Kaleno! 💚",mioPickup:"Got it! Fast as lightning, for my family! ⚡",
+ deliverTalk:"Thank you, Mio! How is Mia today? 💚",mioDeliver:"Still fighting… and I'm fighting with her. 💚",
+ payTalk:"Here's your pay — hospital money! 🏥",finalHomeTalk:"Kaleno, daddy's home! Mommy Mia is getting closer. 🍼💚",
+ rainHint:"🌧️ Rainy night — slippery street, ride with care!",motoNew:"New moto, new speed — for Mia! 🏍️✨",
+ ringTalk:"The ring, Mio. She said yes in her heart long ago. 💍",flowersTalk:"Flowers for Mia — she'll smell them in her dreams. 🌸",
+ finalPhrase:"Mio and Mia will return soon",finalSub:"Mio, Mia & baby Kaleno — happily ever after… for now. 💚",
+ endNextG:n=>"📱 Ring ring… chapter "+n+" is waiting — a bigger city and Mia one step closer. 💚",
+ endNextLast:"💍 The wedding is here — Mia, Kaleno and everyone Mio loves. 💚"},
+pt:{logoSub:"Mio & Mia · 10 capítulos",support:"Apoiar o criador",gas:"ACELERA!",turbo:"TURBO",gps:"toca!",
  qAuto:"✨ AUTO",qUltra:"✨ ULTRA",qHigh:"✨ ALTO",qOpt:"✨ LEVE",qTitle:"Qualidade gráfica",
- titleSub:"<b>Fase 1 — A primeira entrega do Mio</b><br>A gatinha do Mio está em coma no hospital. Cada entrega paga a conta do hospital e compra o leite do filhinho — e até o fim do ano eles têm que casar. Corre, Mio, corre! 💚",
+ titleSub:"<b>10 capítulos — Mio, Mia e o bebê Kaleno</b><br>A Mia está em coma no hospital. Cada entrega paga a conta do hospital e cuida do Kaleno — e até o fim do ano o Mio e a Mia têm que casar. Corre, Mio, corre! 💚",
  play:"▶ JOGAR",titleCtl:"Joystick redondo + ACELERA/TURBO · mapinha no canto · teclado: WASD / setas + Shift",
  mapTitle:"📱 GPS do Mio — Nova York",mapLegend:"🐱 você · ⭐ entrega · 🟩 beco · 🚆 trem · 🚓 polícia",closeMap:"✕ FECHAR",
  payLbl:"💚 Pagamento recebido!",balance:"Saldo: ",
- objPickup:"📦 Pegue o pacote na padaria!",objDeliver:"🍕 Entregue na casa da Dona Coelha!",objMarket:"🥛 Compre leite na banquinha do mercado!",objHome:"🏠 Leve o leite para casa, para o filhinho!",
+ objPickup:"📦 Pegue o pacote na padaria!",objDeliver:"🍕 Entregue na casa da Dona Coelha!",objMarket:"🥛 Compre leite na banquinha do mercado!",objHome:"🏠 Leve o leite para casa, para o Kaleno!",
  hintJoy:"🕹️ Mexa o joystick para andar!",hintGas:"Segure o botão verde ACELERA para ir mais rápido!",hintTurbo:"🔥 O turbo encheu — toca no TURBO na reta!",hintGps:"📱 Toque no mapinha ou no celular do Mio para abrir o GPS!",hintPolice:"🚓 Polícia! Esconda atrás do caminhãozão e pare!",hintTrain:"🚆 Suba a rampa e vire para o teto do trem!",police:"Ei! Devagar, gato doido! 🚓",policeConfused:"Ué? Cadê a jaqueta amarela? 🤔",mioDisguise:"Jaqueta vermelha, capacete vermelho… ninguém viu! 😎",trainRide:"Expresso no teto do trem! Uhuu! 🚆🐱",
- intro1:"Zzz… nosso filhinho dormindo, meu amor. 💤",intro2:"Você vai sair dessa. Eu sei que vai. 💚",introMiss:"Estou com tanta saudade… estou cuidando do nosso filhinho. 🥺",introMarry:"Acorda logo — até o fim do ano a gente tem que casar. 💍",intro3:"A geladeira quase vazia… e hoje vence a conta do hospital. 🏥",
+ intro1:"Zzz… o Kaleno dormindo, Mia, meu amor. 💤",intro2:"Mia, você vai sair dessa. Eu sei que vai. 💚",introMiss:"Estou com tanta saudade… estou cuidando do Kaleno. 🥺",introMarry:"Acorda logo — até o fim do ano a gente tem que casar. 💍",intro3:"A geladeira quase vazia… e hoje vence a conta do hospital. 🏥",
  intro4:"Dia, remédio, enfermeiros — eu pago tudo, entrega por entrega! 🏍️",intro5:"Bora! Por vocês dois! Sinal de positivo! 👍",
- ring:"📱 Trim trim! Uma entrega — dinheiro do hospital!",baker:"Mio! Pacote quente — e dá um abraço nela por nós! 🍕💚",mioGot:"Peguei! Rápido como um raio, por ela! ⚡",
- rabbit:"Obrigada, Mio! Como ela está hoje? 💚",mioPizza:"Ainda dormindo… mas vai acordar. Ah — comi um pedaço. 😅",rabbit2:"Haha! Gato doido. Gorjeta extra pro hospital!",
- mioMilk:"Agora… leite pro nosso filhinho! 🥛",market:"Leite fresquinho pro pequenino! Diz pra ela que oramos por ela! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Toma, minha estrelinha. A mamãe vai acordar. 💚",
+ ring:"📱 Trim trim! Uma entrega — dinheiro do hospital!",baker:"Mio! Pacote quente — e dá um abraço na Mia por nós! 🍕💚",mioGot:"Peguei! Rápido como um raio, por ela! ⚡",
+ rabbit:"Obrigada, Mio! Como a Mia está hoje? 💚",mioPizza:"Ainda dormindo… mas vai acordar. Ah — comi um pedaço. 😅",rabbit2:"Haha! Gato doido. Gorjeta extra pro hospital!",
+ mioMilk:"Agora… leite pro Kaleno! 🥛",market:"Leite fresquinho pro Kaleno! Diz pra Mia que oramos por ela! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Toma, Kaleno, minha estrelinha. A mamãe Mia vai acordar. 💚",
  hospitalGoal:left=>`🏥 Hospital: faltam $${left.toFixed(2)}`,hospitalPaid:"🏥 Conta do hospital de hoje PAGA! 💚",
  hudCoins:"🪙 Moedas",hudMoney:"💵 Dinheiro",hudHospital:"🏥 Hospital",
  hudCoinsDetail:c=>`${c} moedas pegas · cada moeda abate $0.10 da conta do hospital`,hudMoneyDetail:m=>`$${m.toFixed(2)} ganhos`,hudHospitalDetail:left=>left<=0?"Conta do hospital de hoje PAGA! 💚":`Faltam $${left.toFixed(2)}`,
- phoneHospital:"📱 Hospital: a conta de hoje está pronta, Mio. 🏥",phoneBaby:"📱 Lembrete: já já é hora da mamadeira! 🍼",phoneJob:"📱 Trim trim! Outra entrega — mais dinheiro pro hospital!",
- doctor1:"Boa notícia: a conta de hoje está paga. Dia, remédio, enfermeiros. ✅",nurse:"Ela apertou sua patinha, Mio. Ela te ouve. 💚",mioHospital:"Estou aqui, meu amor. Cada entrega te traz pra perto. 🥺",doctor2:"Continue visitando de noite. Amor também é remédio. 💚",mioPromise:"Até o fim do ano a gente casa — é promessa! 💍",
- endTitle:"Fase 1 completa!",endNext:"📱 Trim trim… outra entrega! A fase 2 vem aí: mais metas do hospital, mais correria doida — e um casamento prometido até o fim do ano. 💚",
+ phoneHospital:"📱 Hospital: a conta de hoje está pronta, Mio. 🏥",phoneBaby:"📱 Lembrete: já já é hora da mamadeira do Kaleno! 🍼",phoneJob:"📱 Trim trim! Outra entrega — mais dinheiro pro hospital!",
+ doctor1:"Boa notícia: a conta de hoje está paga. Dia, remédio, enfermeiros. ✅",nurse:"A Mia apertou sua patinha, Mio. Ela te ouve. 💚",mioHospital:"Estou aqui, meu amor. Cada entrega te traz pra perto. 🥺",doctor2:"Continue visitando de noite. Amor também é remédio. 💚",mioPromise:"Até o fim do ano a gente casa — é promessa! 💍",
+ endTitle:"Capítulo completo!",endNext:"📱 Trim trim… outra entrega! A fase 2 vem aí: mais metas do hospital, mais correria doida — e um casamento prometido até o fim do ano. 💚",
  again:"↻ JOGAR DE NOVO",stats:(c,m,t,hp,hg)=>`🪙 Moedinhas: <b>${c}</b> · 💵 Ganhou: <b>$${m.toFixed(2)}</b><br>🏥 Hospital hoje: <b>$${hp.toFixed(2)} / $${hg.toFixed(2)}</b> ${hp>=hg?"✅ PAGO":""}<br>⏰ Tempo da entrega: <b>${t}</b>`,
- late:"Um pouquinho atrasado, mas entregue com amor! 💚",ontime:"No tempo! Gorjeta extra! ⭐",tapNext:"▶ toca"}
+ late:"Um pouquinho atrasado, mas entregue com amor! 💚",ontime:"No tempo! Gorjeta extra! ⭐",tapNext:"▶ toca",
+ chapters:"🗂️ CAPÍTULOS",chooseChapter:"Escolha um capítulo",chapterSub:"A história do Mio e da Mia — cidade maior, mais entregas e mais polícia a cada capítulo. Todos abertos; ✅ = terminado.",
+ back:"← VOLTAR",nextChapter:"▶ PRÓXIMO CAPÍTULO",menu:"🗂️ CAPÍTULOS",playChapter:n=>"▶ JOGAR CAPÍTULO "+n,
+ chapterDone:n=>"Capítulo "+n+" completo! 🎉",chapterCard:(n,city,del,pol)=>city+" · "+del+(del===1?" entrega":" entregas")+" · 🚓 "+pol,
+ objPickupG:(n,total,item)=>"📦 Entrega "+n+"/"+total+": pegue "+item+"!",
+ objDeliverG:(n,total)=>"⭐ Entrega "+n+"/"+total+": leve para o cliente!",
+ objFinalHome:"🏠 Leve tudo para casa, para o Kaleno!",objHospital:"🏥 Corre para o hospital da Mia!",objChurch:"💒 Chegue na igreja — a Mia está esperando!",
+ pickupTalk:"Mio! Na hora certa. Pela Mia e pelo Kaleno! 💚",mioPickup:"Peguei! Rápido como um raio, pela minha família! ⚡",
+ deliverTalk:"Obrigado, Mio! Como a Mia está hoje? 💚",mioDeliver:"Ainda lutando… e eu lutando junto com ela. 💚",
+ payTalk:"Aqui está seu pagamento — dinheiro do hospital! 🏥",finalHomeTalk:"Kaleno, o papai chegou! A mamãe Mia está cada vez mais perto. 🍼💚",
+ rainHint:"🌧️ Noite de chuva — rua escorregadia, anda com cuidado!",motoNew:"Motinha nova, velocidade nova — pela Mia! 🏍️✨",
+ ringTalk:"A aliança, Mio. Ela já disse sim no coração faz tempo. 💍",flowersTalk:"Flores pra Mia — ela vai sentir o cheirinho nos sonhos. 🌸",
+ finalPhrase:"Mio e Mia voltarão em breve",finalSub:"Mio, Mia e o bebê Kaleno — felizes para sempre… por enquanto. 💚",
+ endNextG:n=>"📱 Trim trim… o capítulo "+n+" está esperando — cidade maior e a Mia um passo mais perto. 💚",
+ endNextLast:"💍 O casamento chegou — Mia, Kaleno e todo mundo que o Mio ama. 💚"}
 };
 const t=k=>L[lang][k]||k;
+
+/* ---------- the 10 chapters (Wilson gave full go-ahead 31/12/2026: "pode mandar bala") ----------
+   Mia is the beloved kitty, Kaleno (with K) is the baby. Every chapter: a bigger
+   city, more deliveries, more comic police (1 car in ch.1 up to 15 in ch.10,
+   police motos joining from the middle), Mia one step closer to waking, and
+   chapter 10 is the wedding + honeymoon drive. All chapters open to play;
+   finished ones get a ✅ and progress is saved on the device. */
+const CHAPTERS=[
+ {n:1,city:"New York",world:306,deliveries:1,police:1,bikes:0,goal:22,rain:false,
+  titleEn:"The First Milk",titlePt:"O Primeiro Leite",itemEn:"hot package",itemPt:"o pacote quente",theme:{fog:0xf6c99b,sun:1.85}},
+ {n:2,city:"Brooklyn",world:340,deliveries:2,police:2,bikes:0,goal:32,rain:false,
+  titleEn:"Two Deliveries, One Promise",titlePt:"Duas Entregas, Uma Promessa",itemEn:"package",itemPt:"o pacote",theme:{fog:0xf2cf9e,sun:1.8},
+  intro:[["mio","Morning, Mia. Kaleno ate well. Today: two deliveries, one promise. 💚","Bom dia, Mia. O Kaleno mamou bem. Hoje: duas entregas, uma promessa. 💚"],
+         ["mio","Brooklyn is bigger, the bill is bigger — and so am I. 🏍️","Brooklyn é maior, a conta é maior — e eu também sou. 🏍️"],
+         ["kaleno","Miau! Miau! 🐱","Miau! Miau! 🐱"],
+         ["mio","That's right, Kaleno. For mommy Mia! 👍","Isso mesmo, Kaleno. Pela mamãe Mia! 👍"]],
+  outro:[["doctor","Two deliveries, bill paid. Mia's heart is stronger tonight. ✅","Duas entregas, conta paga. O coração da Mia está mais forte hoje. ✅"],
+         ["mio","Hear that, Mia? We're winning, little by little. 🥺","Ouviu, Mia? A gente está vencendo, pouquinho por pouquinho. 🥺"],
+         ["nurse","She moved a whisker when you said Kaleno. 💚","Ela mexeu um bigodinho quando você falou Kaleno. 💚"]]},
+ {n:3,city:"Queens",world:374,deliveries:2,police:3,bikes:0,goal:40,rain:false,final:"hospital",
+  titleEn:"The Medicine Can't Wait",titlePt:"O Remédio Não Pode Esperar",itemEn:"medicine",itemPt:"o remédio",theme:{fog:0xe8d9b0,sun:1.9},
+  intro:[["doctor","Mio, Mia's medicine must arrive before my round. Can you? 🏥","Mio, o remédio da Mia precisa chegar antes da minha ronda. Você consegue? 🏥"],
+         ["mio","For Mia? I cross Queens flying — carefully flying! ⚡","Pela Mia? Eu cruzo Queens voando — voando com cuidado! ⚡"],
+         ["mio","Kaleno is with Mrs. Rabbit. Mommy first, my star. 🍼","O Kaleno ficou com a Dona Coelha. A mamãe primeiro, minha estrelinha. 🍼"]],
+  outro:[["doctor","Medicine on time. Mia, your courier is a hero. ✅","Remédio na hora. Mia, seu entregador é um herói. ✅"],
+         ["mio","I just ride, doctor. She does the hard part: coming back. 🥺","Eu só ando de moto, doutor. Ela faz a parte difícil: voltar. 🥺"],
+         ["nurse","Her breathing is calmer tonight. 💚","A respiração dela está mais calma hoje. 💚"]]},
+ {n:4,city:"Bronx",world:408,deliveries:3,police:4,bikes:1,goal:50,rain:true,
+  titleEn:"Rainy Night in New York",titlePt:"Noite de Chuva em Nova York",itemEn:"hot soup",itemPt:"a sopa quente",theme:{fog:0x5a6f92,sun:.95},
+  intro:[["mio","Rain, Bronx, three deliveries… and Mia waiting. 🌧️","Chuva, Bronx, três entregas… e a Mia esperando. 🌧️"],
+         ["mio","Headlight on, heart on. Kaleno, daddy will be back. 💚","Farol aceso, coração aceso. Kaleno, o papai volta. 💚"],
+         ["kaleno","Miau… 💤","Miau… 💤"]],
+  outro:[["nurse","You rode through the storm for her, Mio. 🌧️💚","Você atravessou a tempestade por ela, Mio. 🌧️💚"],
+         ["mio","Rain washes the street, Mia. Love washes the fear. 🥺","A chuva lava a rua, Mia. O amor lava o medo. 🥺"],
+         ["doctor","Bill paid, even in the rain. Remarkable. ✅","Conta paga, mesmo na chuva. Impressionante. ✅"]]},
+ {n:5,city:"Jersey City",world:442,deliveries:3,police:5,bikes:1,goal:60,rain:false,
+  titleEn:"Kaleno Is Growing",titlePt:"O Filhinho Está Crescendo",itemEn:"baby clothes",itemPt:"a roupinha do bebê",theme:{fog:0xf6d7a8,sun:1.85},
+  intro:[["mio","Kaleno outgrew his clothes again! Growing like a lion. 🦁","O Kaleno perdeu a roupinha de novo! Crescendo que nem leão. 🦁"],
+         ["mio","Milk, diapers, hospital… Jersey City, here I come! 🏍️","Leite, fralda, hospital… Jersey City, lá vou eu! 🏍️"],
+         ["kaleno","Miau miau! 🐱✨","Miau miau! 🐱✨"]],
+  outro:[["mio","Look, Mia: Kaleno's new clothes. He looks like you. 🥺","Olha, Mia: a roupinha nova do Kaleno. Ele parece com você. 🥺"],
+         ["nurse","Her paw twitched — she is listening. 💚","A patinha dela tremeu — ela está ouvindo. 💚"],
+         ["doctor","Every week, a little closer. ✅","Toda semana, um pouquinho mais perto. ✅"]]},
+ {n:6,city:"Hoboken",world:476,deliveries:4,police:6,bikes:2,goal:74,rain:false,
+  titleEn:"The Week's Bill",titlePt:"A Conta da Semana",itemEn:"package",itemPt:"o pacote",theme:{fog:0xf0c48f,sun:1.75},
+  intro:[["doctor","The big weekly bill is due today, Mio. 🏥","A conta grande da semana vence hoje, Mio. 🏥"],
+         ["mio","Four deliveries in Hoboken. Mia, hold my paw in your dreams. 💚","Quatro entregas em Hoboken. Mia, segura minha patinha nos seus sonhos. 💚"],
+         ["mio","Kaleno, cheer for daddy! 👍","Kaleno, torce pelo papai! 👍"]],
+  outro:[["doctor","The whole week, paid in one day. Incredible. ✅","A semana inteira, paga num dia só. Incrível. ✅"],
+         ["mio","We did it, Mia. You, me and Kaleno — a team. 🥺","A gente conseguiu, Mia. Você, eu e o Kaleno — um time. 🥺"],
+         ["nurse","Her eyelids fluttered tonight. 💚","As pálpebras dela tremeram hoje. 💚"]]},
+ {n:7,city:"Newark",world:510,deliveries:4,police:8,bikes:2,goal:88,rain:false,final:"hospital",
+  titleEn:"She Squeezed My Paw",titlePt:"Ela Apertou Minha Patinha",itemEn:"flowers for Mia",itemPt:"as flores pra Mia",theme:{fog:0xecc9c0,sun:1.7},
+  intro:[["nurse","Mio… Mia squeezed my hand today. She is reacting! 💚","Mio… a Mia apertou minha mão hoje. Ela está reagindo! 💚"],
+         ["mio","She squeezed?! Flowers, Kaleno's photo — I'm coming, Mia! 🌸","Ela apertou?! Flores, foto do Kaleno — estou chegando, Mia! 🌸"],
+         ["mio","Newark, be kind. A husband is in a hurry. 🏍️💨","Newark, seja boazinha. Um marido está com pressa. 🏍️💨"]],
+  outro:[["mio","Mia… squeeze my paw again. Please. 🥺","Mia… aperta minha patinha de novo. Por favor. 🥺"],
+         ["nurse","There! She did it again, Mio! 💚💚","Aí! Ela fez de novo, Mio! 💚💚"],
+         ["doctor","She is coming back to you. Keep going. ✅","Ela está voltando pra você. Continue. ✅"]]},
+ {n:8,city:"Yonkers",world:544,deliveries:4,police:10,bikes:3,goal:104,rain:false,
+  titleEn:"The New Little Moto",titlePt:"A Motinha Nova",itemEn:"package",itemPt:"o pacote",theme:{fog:0xf8cf92,sun:1.9},
+  intro:[["mio","With what was left over… a new little moto! Faster, stronger turbo! 🏍️✨","Com o que sobrou… uma motinha nova! Mais rápida, turbo mais forte! 🏍️✨"],
+         ["mio","Yonkers is far, but Mia is closer every day. 💚","Yonkers é longe, mas a Mia está mais perto a cada dia. 💚"],
+         ["kaleno","Miauuu! 🏍️🐱","Miauuu! 🏍️🐱"]],
+  outro:[["doctor","Mia's exams improved again, Mio. ✅","Os exames da Mia melhoraram de novo, Mio. ✅"],
+         ["mio","New moto, same heart. Almost there, my love. 🥺","Motinha nova, mesmo coração. Quase lá, meu amor. 🥺"],
+         ["nurse","She smiles in her sleep when you visit. 💚","Ela sorri dormindo quando você visita. 💚"]]},
+ {n:9,city:"Staten Island",world:578,deliveries:5,police:12,bikes:4,goal:126,rain:false,
+  titleEn:"She Opened Her Eyes",titlePt:"Ela Abriu os Olhos",itemEn:"package",itemPt:"o pacote",theme:{fog:0xfde3ae,sun:2.0},
+  intro:[["doctor","Mio… Mia opened her eyes this morning. 💚","Mio… a Mia abriu os olhos hoje de manhã. 💚"],
+         ["mio","SHE OPENED HER EYES?! Kaleno, mommy is back!! 😭💚","ELA ABRIU OS OLHOS?! Kaleno, a mamãe voltou!! 😭💚"],
+         ["mio","Last hospital bill… and the ring. Staten Island, let's go! 💍","Última conta do hospital… e a aliança. Staten Island, bora! 💍"]],
+  outro:[["mia","Mio…? I heard you every night. And Kaleno… 💚","Mio…? Eu te ouvi toda noite. E o Kaleno… 💚"],
+         ["mio","Mia!! You're awake! By year's end we marry — promise kept! 😭💍","Mia!! Você acordou! Até o fim do ano a gente casa — promessa cumprida! 😭💍"],
+         ["doctor","Last bill paid. Go plan a wedding, you two. ✅💒","Última conta paga. Vão planejar um casamento, vocês dois. ✅💒"]]},
+ {n:10,city:"Long Island",world:612,deliveries:3,police:15,bikes:5,goal:90,rain:false,final:"church",
+  titleEn:"The Wedding",titlePt:"O Casamento",itemEn:"wedding package",itemPt:"o pacote do casamento",theme:{fog:0xf6d9c8,sun:1.95},
+  intro:[["mia","Today, Mio. By year's end — just like you promised. 💍","Hoje, Mio. Até o fim do ano — igual você prometeu. 💍"],
+         ["mio","Flowers, cake, rings for Mia… then the church. Kaleno is the page boy! 🐱💚","Flores, bolo, alianças pra Mia… depois a igreja. O Kaleno é o pajem! 🐱💚"],
+         ["mia","Ride carefully, my crazy cat. I'll be waiting. 💚","Anda com cuidado, meu gato doido. Eu vou estar esperando. 💚"],
+         ["mio","Long Island, make way — a groom is coming! 🏍️💒","Long Island, abre caminho — um noivo está chegando! 🏍️💒"]],
+  outro:[]},
+];
+const chapterCfg=n=>CHAPTERS[clamp(n,1,10)-1];
+const chapterTitle=c=>lang==="en"?c.titleEn:c.titlePt;
 
 /* ---------- audio: loud-by-default synth — music, siren, horns, cute animal voices ----------
    Everything is generated in-game (WebAudio); no third-party music. Wilson 31/12/2026:
@@ -777,26 +926,37 @@ function makeCar(color,o){o=o||{};const g=new THREE.Group();
    612 x 612 world = 6x the area of the first 250 x 250 city. Districts are
    generated in chunks around Mio and removed far behind him, so the big map
    stays light on a weak phone. */
-const WORLD=306;
+/* The city grows every chapter: ch.1 is the approved 612x612 New York,
+   ch.10 is 1224x1224 Long Island. Roads keep the same 40-unit grid and just
+   extend; districts still stream in chunks around Mio, so a weak phone
+   never has to hold the whole map at once. */
+let WORLD=306,cityChapter=1,sunBase=1.85;
 const AVENUES=[],STREETS=[];
-for(let v=-280;v<=280;v+=40){AVENUES.push(v);STREETS.push(v);}
+function rebuildRoads(){AVENUES.length=0;STREETS.length=0;
+ const maxRoad=280+40*Math.ceil(Math.max(0,WORLD-306)/40);
+ for(let v=-maxRoad;v<=maxRoad;v+=40){AVENUES.push(v);STREETS.push(v);}}
+rebuildRoads();
 const HOME={x:-164,z:160}, BAKERY={x:124,z:-124}, CUSTOMER={x:244,z:204}, MARKET={x:-44,z:-44};
 const HIDE_TRUCK={x:164,z:8}, HIDE_SPOT={x:169,z:8};
 const TRAIN_Z=40, TRAIN_ROOF_Y=8.35, TRAIN_SPEED=24;
-const ALLEYS=[
+let ALLEYS=[];
+function rebuildAlleys(){ALLEYS=[
  {x:-202.5,z:-160,w:5,d:80},{x:-82.5,z:40,w:5,d:80},{x:37.5,z:-240,w:5,d:80},
  {x:157.5,z:80,w:5,d:80},{x:-240,z:-82.5,w:80,d:5},{x:-40,z:37.5,w:80,d:5},
- {x:80,z:-202.5,w:80,d:5},{x:160,z:197.5,w:80,d:5},{x:-160,z:237.5,w:80,d:5}
-]; // x,z = min corner
+ {x:80,z:-202.5,w:80,d:5},{x:160,z:197.5,w:80,d:5},{x:-160,z:237.5,w:80,d:5}];
+ for(const a of AVENUES){if(Math.abs(a)<=280)continue;
+  ALLEYS.push({x:a+17.5,z:-160,w:5,d:80},{x:a-22.5,z:120,w:5,d:80},
+              {x:-200,z:a+17.5,w:80,d:5},{x:160,z:a-22.5,w:80,d:5});}}
+rebuildAlleys(); // x,z = min corner
 let colliders=[],lights3d=[];
 const coins=[],traffic=[],peds=[],chunks={},chunkQueue=[];
-const CHUNK=64,CHUNK_N=Math.ceil(2*WORLD/CHUNK);
+const CHUNK=64;let CHUNK_N=Math.ceil(2*WORLD/CHUNK);
 const LIGHT_MATS=[0xff4444,0xffcc33,0x44dd66].map(c=>new THREE.MeshBasicMaterial({color:c}));
 const lampMat=new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb84d,emissiveIntensity:2.6});
 const leafMats={};function leafMat(c){if(!leafMats[c])leafMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.92,normalMap:microNormal,normalScale:new THREE.Vector2(.16,.16),envMapIntensity:.16});return leafMats[c];}
 function chunkFor(){return scene;} // named places stay loaded; districts stream below
 const W2C=v=>(v+WORLD)/(2*WORLD)*2048;
-const groundTex=canvasTex(2048,2048,(x)=>{
+function makeGroundTex(){return canvasTex(2048,2048,(x)=>{
  x.fillStyle="#c9b896";x.fillRect(0,0,2048,2048);                          // concrete blocks/sidewalks
  for(let i=0;i<9000;i++){x.fillStyle=pick(["#bfae90","#d6c8ac","#b3a17f"]);x.fillRect(rnd()*2048,rnd()*2048,10,10);}
  x.strokeStyle="rgba(90,70,50,.28)";x.lineWidth=2;                          // sidewalk joints
@@ -824,16 +984,18 @@ const groundTex=canvasTex(2048,2048,(x)=>{
   x.fillStyle="rgba(12,12,18,.30)";x.beginPath();x.ellipse(W2C(a-3.2),W2C(st-2),10,5,0,0,7);x.fill();}));
  x.strokeStyle="rgba(18,18,24,.20)";x.lineWidth=5;                      // tyre marks along avenues
  AVENUES.forEach(a=>{[-3.2,3.2].forEach(off=>{x.beginPath();x.moveTo(W2C(a+off),0);x.lineTo(W2C(a+off),2048);x.stroke();});});
-});
+});}
+const groundTexCache={};
+let groundTex=makeGroundTex();groundTexCache[WORLD]=groundTex;
 const groundBump=microCanvas(x=>{x.fillStyle="#808080";x.fillRect(0,0,128,128);
  for(let i=0;i<6000;i++){const v=96+Math.random()*64;x.fillStyle=`rgb(${v|0},${v|0},${v|0})`;
   x.fillRect(Math.random()*128,Math.random()*128,2,2);}});
 groundBump.repeat.set(170,170);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(2*WORLD,2*WORLD),
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(612,612),
  new THREE.MeshStandardMaterial({map:groundTex,roughness:.86,metalness:.04,
   bumpMap:groundBump,bumpScale:.05,envMapIntensity:.26})); // asphalt catches a sunset sheen
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-box(scene,0,-.6,0,2*WORLD+180,1,2*WORLD+180,0x9db98a,{noShadow:true}); // apron beyond the streets
+const apron=box(scene,0,-.6,0,792,1,792,0x9db98a,{noShadow:true}); // apron beyond the streets
 
 const facadeTexes=[0xd98a2b,0xb85a38,0x6f9fc4,0xc97ba0,0x8aa864,0xe6cf9e,0x9a7350,0x5f9a94].map(base=>
  canvasTex(128,256,(x)=>{x.fillStyle="#"+base.toString(16).padStart(6,"0");x.fillRect(0,0,128,256);
@@ -869,7 +1031,7 @@ const windowGlowTex=canvasTex(128,256,x=>{x.fillStyle="#000";x.fillRect(0,0,128,
 function nearObjective(x,z,r){return [HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT].some(p=>Math.hypot(p.x-x,p.z-z)<r);}
 function inAlley(x,z,pad){return ALLEYS.some(a=>x>a.x-pad&&x<a.x+a.w+pad&&z>a.z-pad&&z<a.z+a.d+pad);}
 function onRoad(x,z,pad){return AVENUES.some(a=>Math.abs(x-a)<7+pad)||STREETS.some(s=>Math.abs(z-s)<6+pad);}
-function nearTrainWorks(x,z){return z>TRAIN_Z-16&&z<TRAIN_Z+16&&x>78&&x<292;}
+function nearTrainWorks(x,z){return z>TRAIN_Z-16&&z<TRAIN_Z+16&&x>78&&x<330;}
 function building(parent,x,z,w,d,h,rng,key){
  const tex=facadeTexes[Math.floor(rng()*facadeTexes.length)];
  const material=new THREE.MeshStandardMaterial({map:tex,roughness:.82,
@@ -896,7 +1058,7 @@ function building(parent,x,z,w,d,h,rng,key){
    box(parent,x,1.25,z+d/2+.06,w*.55,2.5,.12,0x33506b);}
  colliders.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2,key,top:h});
 }
-function chunkRng(cx,cz){let s=((cx+31)*374761393+(cz+57)*668265263)^0x5bf03635;
+function chunkRng(cx,cz){let s=((cx+31)*374761393+(cz+57)*668265263+(cityChapter*7919))^0x5bf03635;
  return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function generateChunk(cx,cz){
  const key=cx+":"+cz;if(chunks[key])return;
@@ -908,7 +1070,7 @@ function generateChunk(cx,cz){
   for(let gz=Math.ceil((z0+6)/13)*13;gz<z1-4;gz+=13){
    const x=gx+(rng()-.5)*3,z=gz+(rng()-.5)*3;
    if(onRoad(x,z,3.6)||inAlley(x,z,5)||nearObjective(x,z,14)||nearTrainWorks(x,z)||rng()<.30)continue;
-   const downtown=Math.hypot(x,z)<130;
+   const downtown=Math.hypot(x,z)<WORLD*.42;
    building(g,x,z,7+rng()*3.2,6.5+rng()*2.6,9+rng()*rng()*(downtown?44:30),rng,key);
   }
  const lampGlowPos=[];
@@ -1033,6 +1195,23 @@ function ensureChunks(fx,fz,immediate){
      if(!chunks[q.key]&&Math.hypot(-WORLD+(q.cx+.5)*CHUNK-fx,-WORLD+(q.cz+.5)*CHUNK-fz)<view+34){generateChunk(q.cx,q.cz);n++;}}
  }
 }
+function setWorld(chapter){
+ const cfg=chapterCfg(chapter);cityChapter=chapter;WORLD=cfg.world;
+ rebuildRoads();rebuildAlleys();CHUNK_N=Math.ceil(2*WORLD/CHUNK);
+ if(!groundTexCache[WORLD])groundTexCache[WORLD]=makeGroundTex();
+ groundTex=groundTexCache[WORLD];ground.material.map=groundTex;
+ for(const k of Object.keys(groundTexCache))
+   if(+k!==WORLD&&Object.keys(groundTexCache).length>2){
+     if(groundTexCache[k].dispose)groundTexCache[k].dispose();delete groundTexCache[k];}
+ ground.scale.set(2*WORLD/612,2*WORLD/612,1);
+ apron.scale.set((2*WORLD+180)/792,1,(2*WORLD+180)/792);
+ for(const key of Object.keys(chunks))disposeChunk(key);
+ colliders=colliders.filter(c=>!c.key);lights3d=[];
+ sunBase=cfg.theme.sun;
+ if(scene.fog&&scene.fog.color&&scene.fog.color.setHex)scene.fog.color.setHex(cfg.theme.fog);
+ const rainEl=$("rain");if(rainEl&&rainEl.style)rainEl.style.display=cfg.rain?"block":"none";
+ ensureChunks(HOME.x,HOME.z,true);
+}
 (function buildMarkerAndCoins(){
  const mk=new THREE.Group();scene.add(mk);
  [[0,-2.6,5.6,.5],[0,2.6,5.6,.5],[-2.6,0,.5,5.6],[2.6,0,.5,5.6]].forEach(p=>
@@ -1042,9 +1221,10 @@ function ensureChunks(fx,fz,immediate){
    new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
  pillar.position.y=8;mk.add(pillar);
  window.__marker={g:mk,arrow};
- const coinGeo=new THREE.BoxGeometry(.62,.62,.14);
- const coinMat=new THREE.MeshStandardMaterial({color:0xffbe00,roughness:.24,metalness:.65,
-  emissive:0xa87400,emissiveIntensity:.85,envMapIntensity:1.25});
+ const coinGeo=new THREE.CylinderGeometry(.46,.46,.16,24); // round coin, like a real one
+ if(coinGeo.rotateX)coinGeo.rotateX(Math.PI/2);
+ const coinMat=new THREE.MeshStandardMaterial({color:0xffc21c,roughness:.18,metalness:.85,
+  emissive:0xa87400,emissiveIntensity:.9,envMapIntensity:1.5});
  function coinLine(x1,z1,x2,z2,n,golden,y1,y2){for(let i=0;i<n;i++){const tt=n===1?0:i/(n-1);
    const x=lerp(x1,x2,tt),z=lerp(z1,z2,tt),y=lerp(y1===undefined?1:y1,y2===undefined?1:y2,tt);
    const m=new THREE.Object3D(); // transform proxy; drawn by ONE InstancedMesh below
@@ -1059,6 +1239,8 @@ function ensureChunks(fx,fz,immediate){
    else coinLine(a.x+6,a.z+2.5,a.x+a.w-6,a.z+2.5,7,true);});
  coinLine(-276,-240,276,-240,20);coinLine(-240,276,240,276,18);
  coinLine(-280,80,-88,80,13);coinLine(88,-200,280,-200,13);
+ while(coins.length<380){const m=new THREE.Object3D();m.position.set(0,-10,0); // spare pool for bigger chapters
+   coins.push({m,x:0,z:0,y:-10,taken:true,golden:false,ph:rnd()*6});}
  /* GPU instancing: all ~236 coins in a single draw call */
  const coinMesh=new THREE.InstancedMesh(coinGeo,coinMat,coins.length);
  coinMesh.frustumCulled=false;if(coinMesh.instanceMatrix.setUsage)coinMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1183,6 +1365,16 @@ marketCat.position.set(MARKET.x,0,MARKET.z-3);marketCat.rotation.y=Math.PI;scene
  box(g,MARKET.x,3.6,MARKET.z-4.2,7,.25,2.6,0x27ae60,{rx:.18});
  const sign=new THREE.Mesh(unitBox,signMats[2]);
  sign.position.set(MARKET.x,4.4,MARKET.z-4.0);sign.scale.set(5.4,1.05,.16);g.add(sign);})();
+/* generic customers for chapters 2-10, placed at each stop */
+const genericNpcs=[];
+[["dog",0xe8c98a,0xee3333,"capBack"],["cat",0x9aa0a6,0x2b2b3a,null],["rabbit",0xffffff,0xff8fab,"bow"],
+ ["pig",0xffb6c1,0xffffff,"chef"],["raccoon",0x8d99ae,0x27ae60,"cap"],["bear",0x8a5a44,0x6b3a2a,null],
+ ["fox",0xe67e22,0x16a085,null],["pigeon",0xa8b8c8,0x34495e,"top"]].forEach(d=>{
+ const c=makeCritter({species:d[0],fur:d[1],cloth:d[2],hat:d[3],hatColor:0x2980b9,dress:d[0]==="rabbit"});
+ c.visible=false;scene.add(c);genericNpcs.push({c,species:d[0]});});
+function placeGenericNpc(i,x,z){genericNpcs.forEach(n=>n.c.visible=false);
+ const n=genericNpcs[i%genericNpcs.length];n.c.position.set(x+6.5,0,z+2);n.c.rotation.y=-Math.PI/2;
+ n.c.visible=true;return n;}
 /* Mio's little house front on the street */
 (function homeFront(){const g=chunkFor(HOME.x,HOME.z-9);
  box(g,HOME.x,3.4,HOME.z-10,11,6.8,7,0xf2e3c6);box(g,HOME.x,7.3,HOME.z-10,12,1.1,8,0xc0392b);
@@ -1201,17 +1393,25 @@ mio.position.set(0,.78,-.18);mio.rotation.x=.14;player.add(mio);
 mio.userData.armL.rotation.x=-1.05;mio.userData.armR.rotation.x=-1.05;
 mio.userData.legL.rotation.x=-1.15;mio.userData.legR.rotation.x=-1.15;
 player.position.set(HOME.x,0,HOME.z);player.rotation.y=Math.PI/2;
+const motoUpgrade=new THREE.Group();moto.add(motoUpgrade);
+box(motoUpgrade,0,1.62,-1.55,.95,.1,.5,PAL.orange,{mat:paintMat(PAL.orange),rx:-.25}); // spoiler
+box(motoUpgrade,-.3,1.35,-1.45,.12,.5,.12,PAL.black);box(motoUpgrade,.3,1.35,-1.45,.12,.5,.12,PAL.black);
+box(motoUpgrade,-.34,.72,.15,.05,.22,1.5,0xffd700,{mat:new THREE.MeshBasicMaterial({color:0xffd700})});
+box(motoUpgrade,.34,.72,.15,.05,.22,1.5,0xffd700,{mat:new THREE.MeshBasicMaterial({color:0xffd700})});
+box(motoUpgrade,.42,.34,-.55,.14,.2,1.1,PAL.metal,{mat:metalMat});      // bigger exhaust
+addGlow(motoUpgrade,0,.8,1.45,2.1,0xffd98a,.75);
+motoUpgrade.visible=false;moto.userData.upgrade=motoUpgrade;
 
 /* ---------- elevated train: ramp up, roof ride, ramp down ---------- */
 const trainGroup=new THREE.Group();scene.add(trainGroup);
 const trainCoins=[];
 (function buildTrainWorks(){
  const steel=0x59636e,deck=0x7a6a58;
- box(scene,0,5.35,TRAIN_Z-1.7,2*WORLD+80,.35,.35,steel);
- box(scene,0,5.35,TRAIN_Z+1.7,2*WORLD+80,.35,.35,steel);
- box(scene,0,5.05,TRAIN_Z,2*WORLD+80,.28,5.6,deck);
- for(let x=-WORLD-32;x<=WORLD+32;x+=8)box(scene,x,5.22,TRAIN_Z,1.1,.18,4.8,0x4a3b2c);
- for(let x=-280;x<=280;x+=40){box(scene,x,2.6,TRAIN_Z-4.6,1.1,5.2,1.1,steel);
+ box(scene,0,5.35,TRAIN_Z-1.7,2*612+80,.35,.35,steel);
+ box(scene,0,5.35,TRAIN_Z+1.7,2*612+80,.35,.35,steel);
+ box(scene,0,5.05,TRAIN_Z,2*612+80,.28,5.6,deck);
+ for(let x=-644;x<=644;x+=8)box(scene,x,5.22,TRAIN_Z,1.1,.18,4.8,0x4a3b2c);
+ for(let x=-600;x<=600;x+=40){box(scene,x,2.6,TRAIN_Z-4.6,1.1,5.2,1.1,steel);
    box(scene,x,2.6,TRAIN_Z+4.6,1.1,5.2,1.1,steel);box(scene,x,5.0,TRAIN_Z,1.2,.45,10.2,steel);}
  const ramp=(x1,x2,z,h1,h2)=>{const n=15;
    for(let i=0;i<n;i++){const tt=(i+.5)/n,x=lerp(x1,x2,tt),h=lerp(h1,h2,tt);
@@ -1247,8 +1447,9 @@ const trainCoins=[];
  box(trainGroup,39.0,.75,1.35,.18,.5,.7,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
  const conductor=makeCritter({species:"dog",fur:0xb08968,cloth:0x22222e,hat:"cap",hatColor:0xc0392b});
  conductor.scale.setScalar(.78);conductor.position.set(36.8,1.05,0);conductor.rotation.y=Math.PI/2;trainGroup.add(conductor);
- const coinGeo=new THREE.BoxGeometry(.85,.85,.18);
- const coinMat=new THREE.MeshStandardMaterial({color:0xffbe00,roughness:.3,metalness:.3,emissive:0xa87400,emissiveIntensity:.9});
+ const coinGeo=new THREE.CylinderGeometry(.52,.52,.18,24);
+ if(coinGeo.rotateX)coinGeo.rotateX(Math.PI/2);
+ const coinMat=new THREE.MeshStandardMaterial({color:0xffc21c,roughness:.18,metalness:.85,emissive:0xa87400,emissiveIntensity:.9,envMapIntensity:1.5});
  for(let i=0;i<11;i++){const m=new THREE.Mesh(coinGeo,coinMat);
    const lx=-34+i*7;m.position.set(lx,3.55,0);trainGroup.add(m);
    trainCoins.push({m,localX:lx,taken:false});}
@@ -1271,7 +1472,8 @@ function surfaceHeight(x,z){
 /* ---------- comic police chase + hide-behind-the-truck disguise ---------- */
 const hideTruck=makeCar(0x7fb3b0,{truck:true,driver:{species:"dog",fur:0x5a4632,cloth:0xe67e22,hat:"cap",hatColor:0xe67e22}});
 hideTruck.position.set(HIDE_TRUCK.x,0,HIDE_TRUCK.z);scene.add(hideTruck);
-colliders.push({x1:HIDE_TRUCK.x-1.25,x2:HIDE_TRUCK.x+1.25,z1:HIDE_TRUCK.z-2.5,z2:HIDE_TRUCK.z+2.5,top:3.2});
+const hideTruckCollider={x1:HIDE_TRUCK.x-1.25,x2:HIDE_TRUCK.x+1.25,z1:HIDE_TRUCK.z-2.5,z2:HIDE_TRUCK.z+2.5,top:3.2};
+colliders.push(hideTruckCollider);
 const hideMarker=new THREE.Group();hideMarker.position.set(HIDE_SPOT.x,0,HIDE_SPOT.z);hideMarker.visible=false;scene.add(hideMarker);
 [[0,-3,6.4,.5],[0,3,6.4,.5],[-3,0,.5,6.4],[3,0,.5,6.4]].forEach(p=>
  box(hideMarker,p[0],.16,p[1],p[2],.3,p[3],0x4466ff,{mat:new THREE.MeshBasicMaterial({color:0x4466ff})}));
@@ -1282,6 +1484,58 @@ const policeCar=makeCar(0x1b2a4a,{police:true,cadillac:true,passengers:[
  {o:{species:"elephant",fur:0x9db2c8,belly:0xdfe9f2,cloth:0x22222e},x:.42,z:-.75,scale:.52}]});
 policeCar.visible=false;scene.add(policeCar);
 const police={g:policeCar,active:false,triggered:false,state:"idle",x:0,z:0,heading:0,speed:0,hideT:0,catchCd:0,leaveT:0};
+
+/* extra comic police: light simple cars/motos so 15+5 stay cheap on a weak phone */
+function makeSimplePoliceCar(i){
+ const g=new THREE.Group(),body=0x1b2a4a;
+ box(g,0,.62,0,1.9,.75,4.2,body,{mat:paintMat(body)});
+ box(g,0,.95,0,1.94,.3,4.24,0xffffff);                                  // white stripe
+ box(g,0,1.22,-.2,1.7,.65,2.1,0x9fd8ef,{mat:glassMat});
+ box(g,0,1.58,-.2,1.74,.1,2.14,body,{mat:paintMat(body)});
+ [[-.85,1.35],[.85,1.35],[-.85,-1.35],[.85,-1.35]].forEach(q=>{
+   box(g,q[0],.42,q[1],.4,.88,.88,0x141416,{mat:rubberMat});
+   box(g,q[0],.42,q[1],.46,.36,.36,PAL.metal,{mat:metalMat});});
+ box(g,0,.42,2.16,1.94,.3,.14,0x333340);box(g,0,.42,-2.16,1.94,.3,.14,0x333340);
+ box(g,-.68,.78,2.14,.34,.22,.05,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
+ box(g,.68,.78,2.14,.34,.22,.05,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
+ const rl=box(g,-.3,1.8,-.2,.5,.24,.5,0xee3333,{mat:new THREE.MeshBasicMaterial({color:0xff2222})});
+ const bl=box(g,.3,1.8,-.2,.5,.24,.5,0x3355ff,{mat:new THREE.MeshBasicMaterial({color:0x2244ff})});
+ const species=["rabbit","monkey","tiger","elephant","dog","cat","fox","bear","pig","raccoon","pigeon","turtle"];
+ const furs=[0xffffff,0x8a5a44,0xf39c12,0x9db2c8,0xb08968,0x9aa0a6,0xe67e22,0x8a5a44,0xffb6c1,0x8d99ae,0xa8b8c8,0x7fbf5a];
+ const driver=makeCritter({species:species[i%species.length],fur:furs[i%furs.length],
+   cloth:0x22222e,hat:"cap",hatColor:0x22222e,glasses:i%3===0,scale:.58});
+ driver.position.set(-.42,.5,.45);g.add(driver);
+ g.userData.policeLights=[rl,bl];g.visible=false;scene.add(g);return g;
+}
+function makePoliceMoto(i){
+ const g=new THREE.Group();
+ [[0,.95],[0,-.95]].forEach(q=>{box(g,q[0],.42,q[1],.34,.86,.86,0x141416,{mat:rubberMat});
+   box(g,q[0],.42,q[1],.4,.34,.34,PAL.metal,{mat:metalMat});});
+ box(g,0,.68,.05,.52,.5,1.55,0x1b2a4a,{mat:paintMat(0x1b2a4a)});
+ box(g,0,.92,.05,.56,.16,1.2,0xffffff);
+ box(g,0,1.0,.95,.6,.42,.24,0x1b2a4a);
+ box(g,0,.85,1.1,.38,.28,.05,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
+ const rl=box(g,-.22,1.32,.55,.3,.2,.3,0xee3333,{mat:new THREE.MeshBasicMaterial({color:0xff2222})});
+ const bl=box(g,.22,1.32,.55,.3,.2,.3,0x3355ff,{mat:new THREE.MeshBasicMaterial({color:0x2244ff})});
+ box(g,0,1.42,.68,.9,.08,.08,0x333340);
+ box(g,0,.95,-.42,.6,.2,.75,0x22222e);
+ box(g,0,1.35,-1.0,.72,.55,.5,0xffffff);                                // police top box
+ const species=["dog","cat","rabbit","fox","raccoon"],furs=[0xb08968,0x9aa0a6,0xffffff,0xe67e22,0x8d99ae];
+ const rider=makeCritter({species:species[i%5],fur:furs[i%5],cloth:0x22222e,
+   hat:"cap",hatColor:0x3355ff,glasses:true,scale:.86});
+ rider.position.set(0,.78,-.18);rider.rotation.x=.14;g.add(rider);
+ rider.userData.armL.rotation.x=-1.05;rider.userData.armR.rotation.x=-1.05;
+ rider.userData.legL.rotation.x=-1.15;rider.userData.legR.rotation.x=-1.15;
+ g.userData.policeLights=[rl,bl];g.visible=false;scene.add(g);return g;
+}
+const policeFleet=[];
+for(let i=0;i<14;i++)policeFleet.push({g:makeSimplePoliceCar(i),kind:"car",x:0,z:0,heading:0,speed:0,active:false,state:"idle",slot:i});
+for(let i=0;i<5;i++)policeFleet.push({g:makePoliceMoto(i),kind:"bike",x:0,z:0,heading:0,speed:0,active:false,state:"idle",slot:i});
+function activePoliceCounts(){let cars=police.active?1:0,bikes=0;
+ for(const u of policeFleet)if(u.active){if(u.kind==="car")cars++;else bikes++;}
+ return{cars,bikes};}
+function stopPolice(){police.active=false;police.state="idle";policeCar.visible=false;hideMarker.visible=false;
+ for(const u of policeFleet){u.active=false;u.state="idle";u.g.visible=false;}sirenSet(false);}
 function setDisguise(red){
  G.disguised=!!red;
  mio.userData.outfit.forEach(m=>m.material=fabricMat(red?0xee3333:PAL.lime));
@@ -1294,11 +1548,31 @@ function triggerPolice(){
  police.z=clamp(player.position.z-Math.cos(G.heading)*36,-WORLD+4,WORLD-4);
  police.heading=G.heading;police.speed=10;police.hideT=0;police.catchCd=0;
  policeCar.visible=true;hideMarker.visible=true;
+ /* bigger chapters: the whole comic fleet joins — cars first, motos too */
+ const cfg=chapterCfg(G.chapter||1);
+ if((G.chapter||1)>1){ /* hide-truck waits ahead of Mio, wherever the chase starts */
+   const ax=nearestRoad(player.position.x+Math.sin(G.heading)*58,AVENUES);
+   HIDE_TRUCK.x=ax;HIDE_TRUCK.z=clamp(player.position.z+Math.cos(G.heading)*58,-WORLD+16,WORLD-16);
+   HIDE_SPOT.x=ax+5;HIDE_SPOT.z=HIDE_TRUCK.z;
+   hideTruck.position.set(HIDE_TRUCK.x,0,HIDE_TRUCK.z);hideMarker.position.set(HIDE_SPOT.x,0,HIDE_SPOT.z);
+   hideTruckCollider.x1=HIDE_TRUCK.x-1.25;hideTruckCollider.x2=HIDE_TRUCK.x+1.25;
+   hideTruckCollider.z1=HIDE_TRUCK.z-2.5;hideTruckCollider.z2=HIDE_TRUCK.z+2.5;}
+ let carsLeft=cfg.police-1,bikesLeft=cfg.bikes;
+ for(const u of policeFleet){
+   const want=u.kind==="car"?carsLeft>0:bikesLeft>0;
+   if(!want){u.active=false;u.g.visible=false;continue;}
+   if(u.kind==="car")carsLeft--;else bikesLeft--;
+   const back=30+u.slot*7,side=((u.slot%5)-2)*7;
+   u.x=clamp(player.position.x-Math.sin(G.heading)*back+Math.cos(G.heading)*side,-WORLD+4,WORLD-4);
+   u.z=clamp(player.position.z-Math.cos(G.heading)*back-Math.sin(G.heading)*side,-WORLD+4,WORLD-4);
+   u.heading=G.heading;u.speed=10;u.active=true;u.state="chase";u.leaveT=0;u.g.visible=true;
+   u.g.position.set(u.x,0,u.z);u.g.rotation.y=u.heading;}
  hint("hintPolice");showBubble(policeCar,"police","rabbit",2800);
  [0,220,440].forEach(d=>setTimeout(()=>tone(880,.16,"square",.05,660),d));
 }
 function resolvePolice(byTrain){
  police.state="confused";police.leaveT=0;hideMarker.visible=false;
+ for(const u of policeFleet)if(u.active){u.state="confused";u.leaveT=0;}
  if(!byTrain){setDisguise(true);G.turbo=clamp(G.turbo+35,0,100);updateHUD();
    showBubble(mio,"mioDisguise","cat",3000);}
  else showBubble(policeCar,"policeConfused","monkey",2800);
@@ -1428,13 +1702,135 @@ let hospitalCat,doctor,nurse,mioHospital,monitorLine;
  mioHospital.userData.armR.rotation.x=-1.15;                                   // holding her paw
 })();
 
+
+/* ---------- chapter 10: the wedding church (z=900) + honeymoon drive (z=1150) ---------- */
+const WEDDING_Z=900,HONEY_Z=1150;
+const wedding=new THREE.Group();wedding.position.set(0,0,WEDDING_Z);scene.add(wedding);
+let miaWedding,mioWedding,kalenoWedding;
+(function buildWedding(){
+ box(wedding,0,-.25,0,24,.5,20,0xe8dcc8);
+ for(let i=0;i<11;i++)box(wedding,-10+i*2,.02,0,1.85,.06,19,i%2?0xdcc7a8:0xf2e6d2);
+ box(wedding,0,.09,1.5,3.2,.08,15,0xa93226);                            // red aisle carpet
+ box(wedding,0,10.2,0,24,.4,20,0xfff6e8,{noShadow:true});
+ box(wedding,0,5,-9.4,24,10,.5,0xf3d9c8);box(wedding,-11.4,5,0,.5,10,20,0xeed3ba);box(wedding,11.4,5,0,.5,10,20,0xeed3ba);
+ /* stained-glass windows */
+ [-7,0,7].forEach((x,i)=>{const cols=[0x7fd4ff,0xffb6c9,0xffe27a];
+   box(wedding,x,6.2,-9.1,3.4,5.4,.16,cols[i%3],{mat:new THREE.MeshBasicMaterial({color:cols[i%3]})});
+   box(wedding,x,6.2,-9.0,.18,5.4,.1,0xffffff);box(wedding,x,6.2,-9.0,3.4,.18,.1,0xffffff);});
+ [-11.1,11.1].forEach(x=>[-4,2].forEach(z=>{
+   box(wedding,x,6,z,.16,5,3,0xbfe8ff,{mat:new THREE.MeshBasicMaterial({color:0xbfe8ff})});}));
+ /* flower arch */
+ [-2.6,2.6].forEach(x=>{box(wedding,x,2.6,-5.6,.45,5.2,.45,0x8a5a44);
+   for(let i=0;i<7;i++)box(wedding,x+(i%2?.35:-.35),.8+i*.75,-5.35,.42,.42,.42,
+     [0xff5d8f,0xffffff,0xffb900,0xff8fab][i%4]);});
+ box(wedding,0,5.35,-5.6,5.8,.45,.45,0x8a5a44);
+ for(let i=0;i<11;i++)box(wedding,-2.5+i*.5,5.75,-5.35,.42,.42,.42,[0xff5d8f,0xffffff,0xffb900][i%3]);
+ box(wedding,0,6.6,-5.6,.18,1.5,.18,0xf5b301);box(wedding,0,6.75,-5.6,.95,.18,.18,0xf5b301); // golden cross
+ /* pews + guests in suits and dresses */
+ const guestDefs=[["dog",0xe8c98a,0x2b2b3a],["rabbit",0xffffff,0xff8fab],["pig",0xffb6c1,0x22222e],
+  ["raccoon",0x8d99ae,0x34495e],["bear",0x8a5a44,0x6b3a2a],["fox",0xe67e22,0x8e44ad],
+  ["cat",0x9aa0a6,0x2b2b3a],["pigeon",0xa8b8c8,0x34495e],["turtle",0x7fbf5a,0x4e9a3d],
+  ["monkey",0x8a5a44,0x22222e],["tiger",0xf39c12,0x2b2b3a],["elephant",0x9db2c8,0x34495e]];
+ guestDefs.forEach((d,i)=>{const side=i%2?1:-1,row=Math.floor(i/2);
+   const x=side*3.15,z=-1.5+row*2.6;
+   box(wedding,x,.55,z,2.7,.25,1.1,0x8a5a44);box(wedding,x,1.0,z+.55,2.7,.9,.18,0x7a4a2b);
+   const g=makeCritter({species:d[0],fur:d[1],cloth:d[2],tie:i%2?null:0xc0392b,
+     dress:i%2===1,hat:i%3===0?"bow":null,scale:i===11?.62:.92});
+   g.position.set(x,.35,z);g.rotation.y=Math.PI;wedding.add(g);});
+ /* Mio in a suit, Mia in a white dress, Kaleno the page boy with the rings */
+ mioWedding=makeMio();mioWedding.position.set(-1.25,0,-4.4);mioWedding.rotation.y=Math.PI/2.4;
+ mioWedding.userData.helmet.visible=false;
+ mioWedding.userData.outfit.forEach(m=>m.material=fabricMat(0x22222e));
+ box(mioWedding,0,1.02,.3,.16,.55,.05,0xc0392b);                        // red tie
+ box(mioWedding,-.3,1.22,.3,.2,.2,.05,0xff5d8f);                       // flower on the suit
+ wedding.add(mioWedding);
+ miaWedding=makeCritter({species:"cat",fur:0xffffff,belly:0xfff6fa,cloth:0xffffff,pants:0xffffff,
+   eyeColor:0x2f7fe0,lashes:true,cheeks:true,lipstick:true,hat:"bow",whiskers:true,dress:true});
+ miaWedding.position.set(1.25,0,-4.4);miaWedding.rotation.y=-Math.PI/2.4;wedding.add(miaWedding);
+ box(miaWedding,0,.42,0,1.35,.85,1.1,0xffffff);                         // wedding dress skirt
+ box(miaWedding,0,.95,.3,.5,.35,.06,0xffd6e8);
+ kalenoWedding=makeCritter({species:"cat",fur:0xf5c26b,belly:0xfff3d6,cloth:0x22222e,
+   tie:0xc0392b,scale:.52,stripes:true,whiskers:true});
+ kalenoWedding.position.set(0,0,-2.7);kalenoWedding.rotation.y=Math.PI;wedding.add(kalenoWedding);
+ box(kalenoWedding,0,.95,.42,.62,.14,.5,0xc0392b);                      // ring pillow
+ const ringGeo=new THREE.TorusGeometry(.13,.045,8,18);
+ [[-.14],[.14]].forEach(q=>{const r=new THREE.Mesh(ringGeo,
+   new THREE.MeshStandardMaterial({color:0xffd700,roughness:.15,metalness:.9,emissive:0x8a6500,emissiveIntensity:.5}));
+   r.position.set(q[0],1.12,.42);kalenoWedding.add(r);});
+ const warmW=new THREE.PointLight(0xffe0b0,.4,44);warmW.position.set(0,7,2);wedding.add(warmW);
+})();
+const honey=new THREE.Group();honey.position.set(0,0,HONEY_Z);scene.add(honey);
+const honeyCars=[];
+function honeyCar(color,suit){
+ const g=new THREE.Group();
+ box(g,0,.62,0,2.0,.75,4.4,color,{mat:paintMat(color)});
+ box(g,0,.3,0,2.04,.22,4.44,0x1a1a26);
+ box(g,0,.98,1.6,1.94,.14,1.1,color,{mat:paintMat(color)});
+ [[-.88,1.4],[.88,1.4],[-.88,-1.4],[.88,-1.4]].forEach(q=>{
+   box(g,q[0],.42,q[1],.42,.9,.9,0x141416,{mat:rubberMat});
+   box(g,q[0],.42,q[1],.48,.36,.36,PAL.metal,{mat:metalMat});});
+ box(g,-.7,.8,2.24,.36,.24,.06,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
+ box(g,.7,.8,2.24,.36,.24,.06,0xfff6c9,{mat:new THREE.MeshBasicMaterial({color:0xfff6c9})});
+ addGlow(g,0,.8,2.5,2.4,0xffd98a,.65);
+ if(suit){const d=makeCritter(suit);d.scale.setScalar(.8);d.position.set(-.42,.72,.2);g.add(d);}
+ return g;
+}
+(function buildHoneymoon(){
+ box(honey,0,-.3,0,260,.5,60,0x1c2b1e);                                 // night ground
+ box(honey,0,-.02,0,260,.12,13,0x2c2c38);                               // the road to the horizon
+ for(let x=-126;x<=126;x+=7)box(honey,x,.06,0,3.4,.05,.4,0xffe27a);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(6,20,16),
+   new THREE.MeshBasicMaterial({color:0xfff3c4}));
+ moon.position.set(72,34,-52);honey.add(moon);addGlow(honey,72,34,-50,30,0xfff3c4,.8);
+ for(let i=0;i<90;i++)box(honey,-120+((i*53)%240),16+((i*29)%30),-46-((i*17)%14),
+   .32,.32,.32,0xffffff,{mat:new THREE.MeshBasicMaterial({color:0xffffff}),noShadow:true});
+ for(let i=0;i<16;i++){const x=-118+i*15.5,z=i%2?19:-19;                // night trees
+   box(honey,x,1.8,z,.5,3.6,.5,0x2e2118);
+   const s=new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),leafMat(0x1e4d2a));
+   s.position.set(x,5.2,z);honey.add(s);}
+ for(let i=0;i<9;i++){const x=-112+i*28;                                // streetlights
+   box(honey,x,3.2,-8.6,.24,6.4,.24,0x2f4f4f);
+   box(honey,x,6.5,-8.6,.6,.34,.6,0xfff2b0,{mat:lampMat});addGlow(honey,x,6.5,-8.6,4.5,0xffc978,.55);}
+ /* the couple's convertible: Mio driving, Mia beside him, Kaleno between them */
+ const main=honeyCar(0xc0392b,null);
+ box(main,0,1.02,-.5,1.9,.3,2.2,0x7a1f16);                              // open top rim
+ box(main,0,1.35,.75,1.8,.7,.1,0xbfe8ff,{mat:glassMat});                // windshield
+ const mioD=makeMio();mioD.scale.setScalar(.86);mioD.position.set(-.48,.72,-.1);
+ mioD.userData.helmet.visible=false;mioD.userData.outfit.forEach(m=>m.material=fabricMat(0x22222e));
+ main.add(mioD);
+ const miaD=makeCritter({species:"cat",fur:0xffffff,belly:0xfff6fa,cloth:0xffffff,
+   eyeColor:0x2f7fe0,lashes:true,cheeks:true,lipstick:true,hat:"bow",whiskers:true,scale:.86});
+ miaD.position.set(.48,.72,-.1);main.add(miaD);
+ const kalD=makeCritter({species:"cat",fur:0xf5c26b,cloth:0x22222e,scale:.45,stripes:true,whiskers:true});
+ kalD.position.set(0,.85,-.75);main.add(kalD);
+ main.rotation.y=Math.PI/2;honey.add(main);
+ honeyCars.push({g:main,main:true,off:0,lane:0,mio:mioD,mia:miaD});
+ /* the friends in suits, following behind in a happy little convoy */
+ const suits=[["dog",0xe8c98a],["rabbit",0xffffff],["pig",0xffb6c1],["raccoon",0x8d99ae],
+              ["bear",0x8a5a44],["fox",0xe67e22],["pigeon",0xa8b8c8],["turtle",0x7fbf5a]];
+ const cols=[0x2980b9,0xf5b301,0x27ae60,0x8e44ad,0xe84393,0x16a085,0xecf0f1,0xf39c12];
+ suits.forEach((d,i)=>{
+   const c=honeyCar(cols[i],{species:d[0],fur:d[1],cloth:0x22222e,tie:0xc0392b,
+     hat:i%3===0?"top":null,dress:i%2===1});
+   box(c,0,1.22,-.2,1.74,.65,2.1,0x9fd8ef,{mat:glassMat});
+   box(c,0,1.58,-.2,1.78,.1,2.14,cols[i],{mat:paintMat(cols[i])});
+   c.rotation.y=Math.PI/2;honey.add(c);
+   honeyCars.push({g:c,off:-(9+i*7.5),lane:(i%2?2.9:-2.9),bob:i*1.3});});
+ const warmH2=new THREE.PointLight(0xbfd4ff,.5,70);warmH2.position.set(0,16,10);honey.add(warmH2);
+})();
+
 /* ---------- game state & flow ---------- */
 const G={mode:"title",paused:false,objective:0,coins:0,money:0,turbo:0,turboOn:0,
  heading:Math.PI/2,speed:0,y:0,vy:0,grounded:true,onTrain:false,disguised:false,
  timer:-1,deliverTime:0,startedAt:0,hints:{},mapOpen:false,cut:null,lang:"en",miniT:0,
- hospitalGoal:22,hospitalPaid:0,phoneEvents:{}};
-const TARGETS=[BAKERY,CUSTOMER,MARKET,HOME];
-const OBJ_KEYS=["objPickup","objDeliver","objMarket","objHome"];
+ hospitalGoal:22,hospitalPaid:0,phoneEvents:{},chapter:1,stops:[],stopLabels:null,
+ deliveriesDone:0,drive:false,driveT:0,completed:{}};
+try{G.chapter=clamp(parseInt(localStorage.getItem("ccc-chapter"))||1,1,10);
+ G.completed=JSON.parse(localStorage.getItem("ccc-completed")||"{}")||{};}catch(e){}
+function saveProgress(){try{localStorage.setItem("ccc-chapter",String(G.chapter));
+ localStorage.setItem("ccc-completed",JSON.stringify(G.completed));}catch(e){}}
+let TARGETS=[BAKERY,CUSTOMER,MARKET,HOME];
+let OBJ_KEYS=["objPickup","objDeliver","objMarket","objHome"];
 const marker=window.__marker;
 const arrow3d=new THREE.Group();scene.add(arrow3d);
 box(arrow3d,0,0,.3,.28,.28,.62,0xffd700,{mat:new THREE.MeshBasicMaterial({color:0xffd700})});
@@ -1446,6 +1842,9 @@ function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+Strin
 let bubbleCur=null;
 function showBubble(obj,key,species,dur){bubbleCur={obj,key,until:performance.now()+(dur||2600)};
  const b=$("bubble");b.textContent=t(key);b.style.display="block";chatter(species||"cat");}
+function showBubbleText(obj,textFn,species,dur){
+ bubbleCur={obj,key:null,textFn,until:performance.now()+(dur||3200)};
+ const b=$("bubble");b.textContent=textFn();b.style.display="block";chatter(species||"cat");}
 function hideBubble(){bubbleCur=null;$("bubble").style.display="none";}
 function updateBubble(){if(!bubbleCur)return;if(performance.now()>bubbleCur.until){hideBubble();return;}
  const p=worldPos(bubbleCur.obj);const v=new THREE.Vector3(p.x,p.y+3.1,p.z);v.project(camera);
@@ -1459,14 +1858,18 @@ function nextStep(){const c=G.cut;if(!c)return;c.i++;c.t=0;
  if(c.i>=c.steps.length){const d=c.done;G.cut=null;hideBubble();$("tapNext").style.display="none";if(d)d();return;}
  const s=c.steps[c.i];if(s.act)s.act();
  if(s.snap&&s.cam){camera.position.set(s.cam[0],s.cam[1],s.cam[2]);camera.lookAt(s.look[0],s.look[1],s.look[2]);}
- if(s.bubble)showBubble(s.bubble.obj,s.bubble.key,s.bubble.sp,((s.dur||2.6)+.45)*1000);
+ if(s.bubble&&s.bubble.text)showBubbleText(s.bubble.obj,s.bubble.text,s.bubble.sp,((s.dur||2.6)+.45)*1000);
+ else if(s.bubble)showBubble(s.bubble.obj,s.bubble.key,s.bubble.sp,((s.dur||2.6)+.45)*1000);
  $("tapNext").style.display="block";$("tapNext").textContent=t("tapNext");}
 $("tapNext").addEventListener("click",()=>nextStep());
 function fade(cb){const f=$("fade");f.style.opacity=1;setTimeout(()=>{cb&&cb();f.style.opacity=0;},480);}
 
-function setObjective(i){G.objective=i;const tg=TARGETS[i];
+function objectiveText(i){if(G.stopLabels&&G.stopLabels[i])return G.stopLabels[i]();
+ return t(OBJ_KEYS[i]);}
+function setObjective(i){G.objective=i;const tg=TARGETS[i];if(!tg)return;
  marker.g.position.set(tg.x,0,tg.z);marker.g.visible=true;
- const ob=$("objective");ob.style.display="block";ob.textContent=t(OBJ_KEYS[i]);}
+ const ob=$("objective");ob.style.display="block";ob.textContent=objectiveText(i);
+ if(G.chapter>1&&G.stops[i])placeGenericNpc(G.stops[i].delivery||0,tg.x,tg.z);}
 function hint(key){if(G.hints[key])return;G.hints[key]=true;const h=$("hint");
  h.textContent=t(key);h.style.display="block";setTimeout(()=>h.style.display="none",4200);}
 const HUD_CHIPS=["chipCoins","chipMoney","chipHospital"];
@@ -1496,6 +1899,172 @@ function showPay(amount){G.money+=amount;
  p.style.display="block";requestAnimationFrame(()=>p.style.transform="translate(-50%,-50%) scale(1)");
  sWin();setTimeout(()=>{p.style.transform="translate(-50%,-50%) scale(.8)";p.style.display="none";},2600);updateHUD();}
 
+
+/* delivery stops for chapters 2-10: far apart across the growing city,
+   always on road crossings so every route is rideable */
+function layoutStops(cfg){
+ let sd=987654+cfg.n*12345;const sr=()=>{sd=(sd*16807)%2147483647;return (sd-1)/2147483646;};
+ const maxRoad=AVENUES[AVENUES.length-1];
+ const choose=(prev,minDist)=>{let best=null,bd=-1;
+   for(let i=0;i<90;i++){const x=AVENUES[Math.floor(sr()*AVENUES.length)];
+     const z=STREETS[Math.floor(sr()*STREETS.length)];
+     if(z===TRAIN_Z||Math.abs(x)>maxRoad-20||Math.abs(z)>maxRoad-20)continue;
+     const d=Math.hypot(x-prev.x,z-prev.z);
+     if(d>minDist)return{x,z};if(d>bd){bd=d;best={x,z};}}
+   return best;};
+ const stops=[];let prev=HOME;
+ for(let d=1;d<=cfg.deliveries;d++){
+   const pk=choose(prev,WORLD*.52);stops.push({x:pk.x,z:pk.z,kind:"pickup",delivery:d});prev=pk;
+   const dl=choose(prev,WORLD*.62);stops.push({x:dl.x,z:dl.z,kind:"deliver",delivery:d});prev=dl;}
+ const fin=cfg.final==="church"?choose(prev,WORLD*.55)
+   :cfg.final==="hospital"?choose(prev,WORLD*.5):{x:HOME.x,z:HOME.z};
+ stops.push({x:fin.x,z:fin.z,kind:"final",delivery:cfg.deliveries});
+ G.stops=stops;TARGETS=stops;
+ OBJ_KEYS=stops.map(st=>st.kind==="pickup"?"objPickupG":st.kind==="deliver"?"objDeliverG":"objFinalHome");
+ G.stopLabels=stops.map(st=>()=>{
+   if(st.kind==="pickup")return L[lang].objPickupG(st.delivery,cfg.deliveries,lang==="en"?cfg.itemEn:cfg.itemPt);
+   if(st.kind==="deliver")return L[lang].objDeliverG(st.delivery,cfg.deliveries);
+   return cfg.final==="church"?t("objChurch"):cfg.final==="hospital"?t("objHospital"):t("objFinalHome");});
+ return stops;
+}
+/* round golden coins along every leg, alleys and the train ramp */
+function layoutCoins(){
+ for(const c of coins){c.taken=true;c.y=-10;c.m.visible=false;c.m.position.set(0,-10,0);}
+ const pts=[];const legs=[HOME,...TARGETS];
+ for(let i=0;i<legs.length-1;i++){const a=legs[i],b=legs[i+1];
+   const corner={x:b.x,z:a.z}; /* L-shaped route along streets, like Mio rides */
+   for(const [p0,p1] of [[a,corner],[corner,b]]){
+     const dist=Math.hypot(p1.x-p0.x,p1.z-p0.z);if(dist<12)continue;
+     const n=Math.max(3,Math.floor(dist/9));
+     const px=-(p1.z-p0.z)/dist,pz=(p1.x-p0.x)/dist;
+     for(let j=1;j<n;j++){const tt=j/n,off=(j%2?2.6:-2.6);
+       pts.push({x:lerp(p0.x,p1.x,tt)+px*off,z:lerp(p0.z,p1.z,tt)+pz*off,y:1,golden:j%5===0});}}}
+ ALLEYS.forEach(a=>{for(let j=0;j<7;j++){const tt=(j+.5)/7;
+   pts.push(a.w<a.d?{x:a.x+2.5,z:a.z+a.d*tt,y:1,golden:true}
+                   :{x:a.x+a.w*tt,z:a.z+2.5,y:1,golden:true});}});
+ for(let j=0;j<9;j++)pts.push({x:100+j*6,z:TRAIN_Z-6.5,y:1.6+j*.79,golden:true});
+ for(let j=0;j<5;j++)pts.push({x:154+j*6,z:TRAIN_Z-6.5,y:8.1,golden:true});
+ const use=pts.slice(0,coins.length);
+ use.forEach((pt,i)=>{const c=coins[i];c.x=pt.x;c.z=pt.z;c.y=pt.y;c.taken=false;
+   c.golden=!!pt.golden;c.m.visible=true;c.m.position.set(pt.x,pt.y,pt.z);
+   c.m.scale.setScalar(pt.golden?1.35:1);});
+ syncCoins();
+}
+function setMiaPose(awake){
+ if(awake){hospitalCat.rotation.z=0;hospitalCat.position.set(-1.7,1.05,0);hospitalCat.rotation.y=.7;}
+ else{hospitalCat.rotation.z=Math.PI/2.12;hospitalCat.position.set(-.5,1.36,0);hospitalCat.rotation.y=0;}
+}
+const SPEAKER_OBJ=()=>({mio:mioHome,kaleno:baby,doctor,nurse,mia:hospitalCat});
+const SPEAKER_SP={mio:"cat",kaleno:"baby",doctor:"bear",nurse:"rabbit",mia:"cat"};
+function playStoryLines(lines,scene,done){
+ const cams={house:{cam:[0,6.2,HOUSE_Z+15],look:[1,2,HOUSE_Z-2]},
+   hospital:{cam:[0,5.6,HOSPITAL_Z+13],look:[-.6,1.8,HOSPITAL_Z-2.6]},
+   wedding:{cam:[0,4.3,WEDDING_Z+8.6],look:[0,2.0,WEDDING_Z-4.2]}};
+ const objs=scene==="wedding"?{mio:mioWedding,mia:miaWedding,kaleno:kalenoWedding,doctor,nurse}
+   :scene==="hospital"?{mio:mioHospital,kaleno:baby,doctor,nurse,mia:hospitalCat}
+   :SPEAKER_OBJ();
+ const c=cams[scene]||cams.house;
+ playCut(lines.map((ln,i)=>({dur:3.3,snap:i===0,cam:c.cam,look:c.look,
+   bubble:{obj:objs[ln[0]]||mioHome,text:()=>lang==="en"?ln[1]:ln[2],sp:SPEAKER_SP[ln[0]]||"cat"}})),done);
+}
+function hideRideControls(){["joy","pedals","btnPhone","miniMap"].forEach(id=>$(id).style.display="none");
+ $("hud").style.display="none";$("objective").style.display="none";marker.g.visible=false;
+ genericNpcs.forEach(n=>n.c.visible=false);}
+function startChapterIntro(cfg){
+ const hasHospital=cfg.intro.some(l=>["doctor","nurse","mia"].includes(l[0]));
+ if(cfg.n===10){mioHome.userData.helmet.visible=false;
+   playStoryLines(cfg.intro,"wedding",()=>fade(startRide));}
+ else if(hasHospital){setMiaPose(cfg.n>=9);
+   mioHospital.position.set(-.4,0,-.55);mioHospital.rotation.y=2.2;mioHospital.userData.helmet.visible=false;
+   playStoryLines(cfg.intro,"hospital",()=>fade(startRide));}
+ else{mioHome.position.set(3.4,0,-1.6);mioHome.rotation.y=-.5;mioHome.userData.helmet.visible=false;
+   baby.rotation.x=-Math.PI/2.25;fridgeDoor.rotation.y=0;
+   playStoryLines(cfg.intro,"house",()=>fade(startRide));}
+}
+function startChapter(n){
+ const cfg=chapterCfg(n);G.chapter=n;saveProgress();
+ G.coins=0;G.money=0;G.turbo=0;G.turboOn=0;G.timer=-1;G.deliverTime=0;
+ G.phoneEvents={};G.hospitalGoal=cfg.goal;G.hospitalPaid=0;G.deliveriesDone=0;
+ G.disguised=false;G.drive=false;stopPolice();police.triggered=false;
+ setWorld(n);
+ if(n===1){G.stops=[];G.stopLabels=null;TARGETS=[BAKERY,CUSTOMER,MARKET,HOME];
+   OBJ_KEYS=["objPickup","objDeliver","objMarket","objHome"];}
+ else layoutStops(cfg);
+ layoutCoins();
+ motoUpgrade.visible=n>=8;setMiaPose(false);
+ ["titleScreen","chapterScreen","endScreen","finalScreen"].forEach(id=>$(id).style.display="none");
+ $("night").style.display="none";
+ audio();engineStart();applyLang();updateHUD();
+ if(n===1)startIntro();else startChapterIntro(cfg);
+}
+function genericArrive(){
+ const cfg=chapterCfg(G.chapter),st=G.stops[G.objective];if(!st)return;
+ G.speed=0;const npc=genericNpcs[(st.delivery||0)%genericNpcs.length];
+ const camP=[player.position.x+7,5.5,player.position.z+8],lookP=[player.position.x,1.6,player.position.z];
+ const next=()=>{G.mode="ride";setObjective(G.objective+1);updateHUD();};
+ if(st.kind==="pickup"){
+   const special=cfg.n===9&&st.delivery===cfg.deliveries?"ringTalk"
+     :cfg.n===7&&st.delivery===cfg.deliveries?"flowersTalk":"pickupTalk";
+   playCut([
+     {dur:2.8,cam:camP,look:lookP,bubble:{obj:npc.c,key:special,sp:npc.species}},
+     {dur:2.6,cam:camP,look:lookP,bubble:{obj:mio,key:"mioPickup",sp:"cat"},
+      act:()=>{moto.userData.pkg.visible=true;police.triggered=false;
+        const tg=G.stops[G.objective+1];
+        G.timer=Math.hypot(tg.x-player.position.x,tg.z-player.position.z)/8.2+60;
+        G.deliverTime=0;}},
+   ],next);
+ }else if(st.kind==="deliver"){
+   const onTime=G.timer>0,pay=Math.ceil(cfg.goal/cfg.deliveries)+(onTime?4:0);
+   G.timer=-1;stopPolice();G.deliveriesDone++;
+   playCut([
+     {dur:2.8,cam:camP,look:lookP,bubble:{obj:npc.c,key:"deliverTalk",sp:npc.species}},
+     {dur:2.8,cam:camP,look:lookP,bubble:{obj:mio,key:"mioDeliver",sp:"cat"},
+      act:()=>{moto.userData.pkg.visible=false;}},
+     {dur:2.8,cam:camP,look:lookP,bubble:{obj:npc.c,key:"payTalk",sp:npc.species},
+      act:()=>showPay(pay)},
+   ],next);
+ }else{ /* final stop */
+   hideRideControls();stopPolice();
+   if(cfg.n===10){fade(startWeddingScene);return;}
+   fade(()=>{setMiaPose(cfg.n>=9);
+     mioHospital.position.set(-.4,0,-.55);mioHospital.rotation.y=2.2;
+     mioHospital.userData.helmet.visible=false;mioHospital.userData.armR.rotation.x=-1.15;
+     playStoryLines(cfg.outro,"hospital",showEnd);});
+ }
+}
+const WEDDING_LINES=[
+ ["mia","Mio… I can't believe this day finally came. 💍","Mio… não acredito que esse dia finalmente chegou. 💍"],
+ ["mio","I couldn't wait to be married to you, Mia. I couldn't wait to see you well. 🥺💚","Eu não via a hora de estar casado com você, Mia. Não via a hora de te ver bem. 🥺💚"],
+ ["mia","You never left my side. Every delivery, every night, every prayer. 💚","Você nunca saiu do meu lado. Cada entrega, cada noite, cada oração. 💚"],
+ ["mio","You went through all this, you came out of the coma to live the best of life. 🌸","Você passou por tudo isso, saiu do coma para viver o melhor da vida. 🌸"],
+ ["kaleno","Miau! Miau! 🐱💍","Miau! Miau! 🐱💍"],
+ ["mio","God blesses our little life — you, me and Kaleno. Forever. 🙏💚","Deus abençoa a nossa vidinha — você, eu e o Kaleno. Para sempre. 🙏💚"],
+ ["mia","Forever, my crazy cat. 💚","Para sempre, meu gato doido. 💚"]];
+const HONEY_LINES=[
+ ["mio","Honeymoon, here we come! 🌙🏍️💨","Lua de mel, lá vamos nós! 🌙🏍️💨"],
+ ["mia","Look, Mio — everyone is following us! 😄","Olha, Mio — todo mundo seguindo a gente! 😄"],
+ ["mio","Hold on, Mia… faster, into the moonlight! 💚","Segura, Mia… mais rápido, rumo ao luar! 💚"]];
+function startWeddingScene(){
+ hideRideControls();G.drive=false;
+ mioWedding.userData.armR.rotation.x=-.9;miaWedding.userData.armL.rotation.x=-.9;
+ playStoryLines(WEDDING_LINES,"wedding",()=>fade(startHoneymoon));
+}
+function startHoneymoon(){
+ hideRideControls();G.drive=true;G.driveT=0;$("night").style.display="block";
+ if(scene.fog&&scene.fog.color&&scene.fog.color.setHex)scene.fog.color.setHex(0x1a2450);
+ const main=honeyCars[0];
+ playCut(HONEY_LINES.map((ln,i)=>({dur:3.6,
+   bubble:{obj:i===1?main.mia:main.mio,text:()=>lang==="en"?ln[1]:ln[2],sp:"cat"}})),showFinal);
+}
+function showFinal(){
+ G.mode="end";G.drive=false;hideBubble();
+ G.completed[10]=true;saveProgress();
+ const secs=Math.round((performance.now()-G.startedAt)/1000);
+ $("finalPhrase").textContent=t("finalPhrase");
+ $("finalSub").textContent=t("finalSub");
+ $("finalStats").innerHTML=L[lang].stats(G.coins,G.money,fmtTime(secs),G.hospitalPaid,G.hospitalGoal);
+ $("finalScreen").style.display="flex";sWin();
+}
 function startIntro(){
  $("titleScreen").style.display="none";audio();engineStart();
  mioHome.position.set(3.4,0,-1.6);mioHome.rotation.y=-.5;mioHome.userData.helmet.visible=false;
@@ -1519,17 +2088,20 @@ function startIntro(){
  ],()=>fade(startRide));
 }
 function startRide(){
- G.mode="ride";G.startedAt=performance.now();
+ G.mode="ride";G.startedAt=performance.now();G.drive=false;
  player.position.set(HOME.x,0,HOME.z);G.heading=Math.PI/2;G.speed=0;G.y=0;G.vy=0;G.grounded=true;G.onTrain=false;
- setDisguise(false);police.active=false;police.triggered=false;police.state="idle";policeCar.visible=false;hideMarker.visible=false;
+ setDisguise(false);stopPolice();police.triggered=false;moto.userData.pkg.visible=false;moto.userData.milk.visible=false;
  ensureChunks(HOME.x,HOME.z,true);
  ["joy","pedals","btnPhone","miniMap"].forEach(id=>$(id).style.display=id==="pedals"?"flex":"block");
  drawMiniMap();
  $("hud").style.display="flex";
  sRing();showBubble(mio,"ring","cat",3000);setObjective(0);updateHUD();
+ if(chapterCfg(G.chapter).rain)setTimeout(()=>hint("rainHint"),900);
+ if(G.chapter>=8)setTimeout(()=>showBubble(mio,"motoNew","cat",3000),3600);
  setTimeout(()=>hint("hintJoy"),600);setTimeout(()=>hint("hintGps"),5200);
 }
 function arriveObjective(){
+ if(G.chapter>1){genericArrive();return;}
  const i=G.objective;G.speed=0;
  const camP=[player.position.x+7,5.5,player.position.z+8],lookP=[player.position.x,1.6,player.position.z];
  if(i===0){playCut([
@@ -1538,7 +2110,7 @@ function arriveObjective(){
     act:()=>{moto.userData.pkg.visible=true;G.timer=170;G.deliverTime=0;}},
   ],()=>{G.mode="ride";setObjective(1);hint("hintGas");updateHUD();});}
  else if(i===1){const onTime=G.timer>0;const pay=onTime?28:24;G.timer=-1;
-  if(police.active){police.active=false;policeCar.visible=false;hideMarker.visible=false;}
+  stopPolice();
   playCut([
    {dur:2.6,cam:camP,look:lookP,bubble:{obj:bunnyMom,key:"rabbit",sp:"rabbit"}},
    {dur:2.6,cam:camP,look:lookP,bubble:{obj:mio,key:"mioPizza",sp:"cat"},
@@ -1566,6 +2138,9 @@ function arriveObjective(){
   });}
 }
 function startHospitalScene(){
+ if(G.chapter>1){const cfg=chapterCfg(G.chapter);setMiaPose(cfg.n>=9);
+   mioHospital.position.set(-.4,0,-.55);mioHospital.rotation.y=2.2;mioHospital.userData.helmet.visible=false;
+   playStoryLines(cfg.outro,"hospital",showEnd);return;}
  mioHospital.position.set(-.4,0,-.55);mioHospital.rotation.y=2.2;
  mioHospital.userData.helmet.visible=false;mioHospital.userData.armR.rotation.x=-1.15;
  playCut([
@@ -1578,12 +2153,37 @@ function startHospitalScene(){
    act:()=>sRing()},
  ],showEnd);
 }
-function showEnd(){G.mode="end";hideBubble();
+function showEnd(){G.mode="end";G.drive=false;hideBubble();hideRideControls();
+ G.completed[G.chapter]=true;saveProgress();
  const secs=Math.round((performance.now()-G.startedAt)/1000);
+ $("endTitle").textContent=L[lang].chapterDone(G.chapter);
  $("endStats").innerHTML=L[lang].stats(G.coins,G.money,fmtTime(secs),G.hospitalPaid,G.hospitalGoal);
+ $("endNext").textContent=G.chapter<10?L[lang].endNextG(G.chapter+1):t("endNextLast");
+ $("btnNextChapter").style.display=G.chapter<10?"":"none";
  $("endScreen").style.display="flex";sWin();}
-$("btnPlay").addEventListener("click",()=>{audio();startIntro();});
-$("btnAgain").addEventListener("click",()=>location.reload());
+const chapterBtns=[];
+function renderChapters(){
+ const grid=$("chapterGrid");grid.innerHTML="";chapterBtns.length=0;
+ CHAPTERS.forEach(cfg=>{
+   const b=document.createElement("button");b.className="chapterBtn"+
+     (G.completed[cfg.n]?" done":"")+(cfg.n===G.chapter?" current":"");
+   b.innerHTML=(G.completed[cfg.n]?"✅ ":"")+"<b>"+cfg.n+". "+chapterTitle(cfg)+"</b><small>"+
+     L[lang].chapterCard(cfg.n,cfg.city,cfg.deliveries,cfg.police)+
+     (cfg.bikes?" + 🏍️ "+cfg.bikes:"")+(cfg.rain?" · 🌧️":"")+"</small>";
+   b.addEventListener("click",()=>startChapter(cfg.n));
+   grid.appendChild(b);chapterBtns.push(b);});
+}
+function openChapters(){$("titleScreen").style.display="none";$("endScreen").style.display="none";
+ $("finalScreen").style.display="none";renderChapters();$("chapterScreen").style.display="flex";}
+$("btnPlay").addEventListener("click",()=>{audio();startChapter(G.chapter);});
+$("btnChapters").addEventListener("click",openChapters);
+$("btnMenu").addEventListener("click",openChapters);
+$("btnFinalChapters").addEventListener("click",openChapters);
+$("btnChapterBack").addEventListener("click",()=>{G.mode="title";G.drive=false;stopPolice();
+ $("chapterScreen").style.display="none";$("titleScreen").style.display="flex";applyLang();});
+$("btnNextChapter").addEventListener("click",()=>startChapter(Math.min(10,G.chapter+1)));
+$("btnAgain").addEventListener("click",()=>startChapter(G.chapter));
+$("btnFinalAgain").addEventListener("click",()=>startChapter(10));
 
 /* ---------- controls: joystick (Main Street feel) + GAS + TURBO ---------- */
 const keys={};let joyVec={x:0,y:0},gasHeld=false;
@@ -1642,19 +2242,21 @@ function drawMapCanvas(cv,mini){
  x.moveTo(mx(92),mz(TRAIN_Z-6.5));x.lineTo(mx(176),mz(TRAIN_Z-6.5));
  x.moveTo(mx(224),mz(TRAIN_Z-6.5));x.lineTo(mx(300),mz(TRAIN_Z-6.5));x.stroke();
  x.font=(mini?17:22)+"px serif";x.fillText("🏠",mx(HOME.x)-(mini?8:11),mz(HOME.z)+(mini?6:8));
- const tg=TARGETS[G.objective];
+ const tg=TARGETS[G.objective]||HOME;
  x.strokeStyle="#e84393";x.lineWidth=mini?3:4;x.setLineDash([8,7]);x.beginPath();
  x.moveTo(mx(player.position.x),mz(player.position.z));x.lineTo(clamp(mx(tg.x),12,S-12),clamp(mz(tg.z),12,S-12));x.stroke();x.setLineDash([]);
  x.font=(mini?20:30)+"px serif";x.fillText("⭐",clamp(mx(tg.x),14,S-14)-(mini?10:15),clamp(mz(tg.z),14,S-14)+(mini?7:11));
  x.font=(mini?15:22)+"px serif";x.fillText("🚆",clamp(mx(train.x),12,S-12)-(mini?8:11),clamp(mz(TRAIN_Z),12,S-12)+(mini?5:8));
  if(police.active){x.fillText("🚓",clamp(mx(police.x),12,S-12)-(mini?8:11),clamp(mz(police.z),12,S-12)+(mini?5:8));
-   x.fillText("🚚",clamp(mx(HIDE_SPOT.x),12,S-12)-(mini?8:11),clamp(mz(HIDE_SPOT.z),12,S-12)+(mini?5:8));}
+   x.fillText("🚚",clamp(mx(HIDE_SPOT.x),12,S-12)-(mini?8:11),clamp(mz(HIDE_SPOT.z),12,S-12)+(mini?5:8));
+   x.fillStyle="#2244ff";for(const u of policeFleet)if(u.active){
+     x.beginPath();x.arc(clamp(mx(u.x),8,S-8),clamp(mz(u.z),8,S-8),mini?3:5,0,7);x.fill();}}
  x.save();x.translate(mx(player.position.x),mz(player.position.z));
  x.rotate(Math.atan2(Math.sin(G.heading),-Math.cos(G.heading)));
  x.fillStyle="#f5b301";x.strokeStyle="#222";x.lineWidth=2;x.beginPath();
  x.moveTo(0,mini?-11:-15);x.lineTo(mini?8:11,mini?9:13);x.lineTo(mini?-8:11,mini?9:13);x.closePath();x.fill();x.stroke();x.restore();
  x.font=(mini?19:28)+"px serif";x.fillText("🐱",mx(player.position.x)-(mini?9:14),mz(player.position.z)+(mini?7:10));
- if(!mini){x.fillStyle="#222";x.font="900 17px Courier New";x.fillText("NEW YORK · 6× CITY",14,24);}
+ if(!mini){x.fillStyle="#222";x.font="900 17px Courier New";x.fillText(chapterCfg(G.chapter).city.toUpperCase()+" · "+(2*WORLD)+"×"+(2*WORLD),14,24);}
 }
 function drawMap(){drawMapCanvas($("mapCanvas"),false);}
 function drawMiniMap(){drawMapCanvas($("miniMapCanvas"),true);}
@@ -1668,15 +2270,24 @@ $("mapWrap").addEventListener("click",e=>{if(e.target.id==="mapWrap")toggleMap(f
 
 /* ---------- language ---------- */
 function applyLang(){document.documentElement.lang=lang==="en"?"en":"pt-BR";
- $("logoSub").textContent=t("logoSub");$("supportTxt").textContent=t("support");
+ const cfg=chapterCfg(G.chapter);
+ $("logoSub").textContent=cfg.n+". "+chapterTitle(cfg)+" · "+cfg.city;
+ $("supportTxt").textContent=t("support");
  $("gasTxt").textContent=t("gas");$("turboTxt").textContent=t("turbo");$("gpsTxt").textContent=t("gps");
- $("titleSub").innerHTML=t("titleSub");$("btnPlay").textContent=t("play");$("titleCtl").textContent=t("titleCtl");
- $("mapTitle").textContent=t("mapTitle");$("mapLegend").textContent=t("mapLegend");
+ $("titleSub").innerHTML=t("titleSub");$("btnPlay").textContent=L[lang].playChapter(G.chapter);
+ $("btnChapters").textContent=t("chapters");$("titleCtl").textContent=t("titleCtl");
+ $("chapterTitle").textContent=t("chooseChapter");$("chapterSub").textContent=t("chapterSub");
+ $("btnChapterBack").textContent=t("back");
+ $("mapTitle").textContent="📱 GPS — "+cfg.city;$("mapLegend").textContent=t("mapLegend");
  $("btnCloseMap").textContent=t("closeMap");$("payLbl").textContent=t("payLbl");
- $("endTitle").textContent=t("endTitle");$("endNext").textContent=t("endNext");$("btnAgain").textContent=t("again");
+ $("btnNextChapter").textContent=t("nextChapter");$("btnMenu").textContent=t("menu");
+ $("btnAgain").textContent=t("again");$("btnFinalAgain").textContent=t("again");
+ $("btnFinalChapters").textContent=t("chapters");
+ $("finalPhrase").textContent=t("finalPhrase");$("finalSub").textContent=t("finalSub");
+ if($("chapterScreen").style.display==="flex")renderChapters();
  $("btnLang").textContent=lang==="en"?"🇧🇷 PT":"🇺🇸 EN";
- if(G.mode==="ride"||G.mode==="cut")$("objective").textContent=t(OBJ_KEYS[G.objective]);
- if(bubbleCur)$("bubble").textContent=t(bubbleCur.key);
+ if(G.mode==="ride"||G.mode==="cut")$("objective").textContent=objectiveText(G.objective);
+ if(bubbleCur)$("bubble").textContent=bubbleCur.textFn?bubbleCur.textFn():t(bubbleCur.key);
  $("btnQuality").textContent=t(Q.mode==="auto"?"qAuto":Q.mode==="ultra"?"qUltra":Q.mode==="high"?"qHigh":"qOpt");
  $("btnQuality").title=t("qTitle");updateHUD();}
 $("btnLang").addEventListener("click",()=>{lang=lang==="en"?"pt":"en";G.lang=lang;applyLang();});
@@ -1698,6 +2309,14 @@ const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe2b0,siz
  transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}));
 dust.frustumCulled=false;scene.add(dust);
 let dustEmit=0;
+const RAIN_N=520,rainPos=new Float32Array(RAIN_N*3);
+for(let i=0;i<RAIN_N;i++){rainPos[i*3]=(Math.random()-.5)*70;rainPos[i*3+1]=Math.random()*26;
+ rainPos[i*3+2]=(Math.random()-.5)*70;}
+const rainGeo=new THREE.BufferGeometry();
+rainGeo.setAttribute("position",new THREE.Float32BufferAttribute(rainPos,3));
+const rainPts=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfe0ff,size:.22,
+ transparent:true,opacity:.75,depthWrite:false}));
+rainPts.frustumCulled=false;rainPts.visible=false;scene.add(rainPts);
 function updateDust(dt,now){
  const px=player.position.x,pz=player.position.z,sp=Math.abs(G.speed||0);
  dustEmit+=dt*(G.mode==="ride"?sp*.9:0);
@@ -1761,12 +2380,38 @@ function updatePolice(dt,now){
    const hit=collide(police.x,police.z,0,false);police.x=hit.x;police.z=hit.z;
    if(dist<3.4&&G.y<2&&police.catchCd<=0){police.catchCd=4;police.speed=-4;G.speed*=.35;
      showBubble(policeCar,"police","tiger",2200);tone(220,.2,"square",.07,150);}
-   const hiding=G.objective===1&&Math.hypot(player.position.x-HIDE_SPOT.x,player.position.z-HIDE_SPOT.z)<6.8&&
+   const hiding=Math.hypot(player.position.x-HIDE_SPOT.x,player.position.z-HIDE_SPOT.z)<6.8&&
      Math.abs(G.speed)<5&&G.y<1;
    police.hideT=hiding?police.hideT+dt:Math.max(0,police.hideT-dt*1.5);
    if(police.hideT>1.1)resolvePolice(false);
    else if(G.onTrain&&dist>52)resolvePolice(true);
  }
+ for(const u of policeFleet){if(!u.active)continue;
+   const ul=u.g.userData.policeLights;
+   if(ul){const on=Math.floor(now/180+u.slot)%2===0;
+     ul[0].scale.setScalar(on?1.25:.9);ul[1].scale.setScalar(on?.9:1.25);}
+   if(u.state==="confused"){u.leaveT=(u.leaveT||0)+dt;u.heading+=dt*(.6+u.slot*.05);
+     u.speed=lerp(u.speed,9,dt*1.5);
+     u.x+=Math.sin(u.heading)*u.speed*dt;u.z+=Math.cos(u.heading)*u.speed*dt;
+     if(u.leaveT>4.5){u.active=false;u.g.visible=false;}
+   }else if(G.mode==="ride"){
+     const ring=10+(u.slot%4)*5,ang=G.heading+Math.PI+((u.slot%7)-3)*.42;
+     const tx=player.position.x+Math.sin(ang)*ring,tz=player.position.z+Math.cos(ang)*ring;
+     const dx=tx-u.x,dz=tz-u.z,distP=Math.hypot(player.position.x-u.x,player.position.z-u.z);
+     if(distP>135){u.x=clamp(player.position.x-Math.sin(G.heading)*44+((u.slot%5)-2)*6,-WORLD+4,WORLD-4);
+       u.z=clamp(player.position.z-Math.cos(G.heading)*44-((u.slot%5)-2)*6,-WORLD+4,WORLD-4);u.heading=G.heading;}
+     let want=Math.atan2(dx,dz),dy=want-u.heading;
+     while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+     u.heading+=clamp(dy,-1.7*dt,1.7*dt);
+     const target=G.y>3?13:(distP>30?(u.kind==="bike"?19:18.4):16.4);
+     u.speed=lerp(u.speed,target,Math.min(1,dt*1.8));
+     u.x+=Math.sin(u.heading)*u.speed*dt;u.z+=Math.cos(u.heading)*u.speed*dt;
+     const hit=collide(u.x,u.z,0,false);u.x=hit.x;u.z=hit.z;
+     if(distP<3.2&&G.y<2&&police.catchCd<=0){police.catchCd=4;u.speed=-4;G.speed*=.4;
+       tone(220,.2,"square",.07,150);}
+   }
+   u.g.position.set(u.x,0,u.z);u.g.rotation.y=u.heading;
+   u.g.visible=u.active&&Math.hypot(u.x-player.position.x,u.z-player.position.z)<QUALITY_TIERS[Q.tier].view;}
  (policeCar.userData.passengers||[]).forEach((c,i)=>{c.position.y=c.userData.baseY+Math.abs(Math.sin(now*.012+i*1.7))*.09;
    animateWalk(c,now*.01+i*2,.5);});
  policeCar.position.set(police.x,0,police.z);policeCar.rotation.y=police.heading;
@@ -1782,6 +2427,20 @@ function step(dt){
      camera.position.z=lerp(camera.position.z,s.cam[2],.06);
      camera.lookAt(s.look[0],s.look[1],s.look[2]);}
    if(s&&G.cut.t>(s.dur||2.6))nextStep();}
+ if(G.drive){G.driveT+=dt;const main=honeyCars[0];
+   for(const c of honeyCars){const x=-34+G.driveT*11.5+c.off;
+     c.g.position.set(x,Math.abs(Math.sin(now*.012+(c.bob||0)))*.06,c.lane);
+     c.g.rotation.z=Math.sin(now*.01+(c.bob||0))*.012;}
+   if(main.mia)main.mia.userData.armR.rotation.x=-2.6+Math.sin(now*.012)*.5; // Mia waves
+   if(main.mio)main.mio.userData.armL.rotation.x=-2.6+Math.cos(now*.012)*.5;
+   camera.position.set(main.g.position.x-13,6.5,HONEY_Z+16);
+   camera.lookAt(main.g.position.x-4,1.8,HONEY_Z);}
+ rainPts.visible=!!chapterCfg(G.chapter).rain&&G.mode==="ride";
+ if(rainPts.visible){for(let i=0;i<RAIN_N;i++){const j=i*3;
+     rainPos[j+1]-=dt*34;rainPos[j]+=dt*5;
+     if(rainPos[j+1]<0){rainPos[j]=player.position.x+(Math.random()-.5)*70;
+       rainPos[j+1]=24+Math.random()*6;rainPos[j+2]=player.position.z+(Math.random()-.5)*70;}}
+   rainGeo.attributes.position.needsUpdate=true;}
  if(G.mode==="title"){const a=now*.00012;
    camera.position.set(HOME.x+Math.sin(a)*15,7.5,HOME.z+Math.cos(a)*15);
    camera.lookAt(HOME.x,1.8,HOME.z);}
@@ -1795,14 +2454,14 @@ function step(dt){
    throttle+=-joyVec.y;steer+=-joyVec.x;
    if(gasHeld)throttle+=1;
    throttle=clamp(throttle,-1,1);steer=clamp(steer,-1,1);
-   const turbo=G.turboOn>0;
-   if(turbo){G.turboOn-=dt;G.turbo=Math.max(0,G.turbo-dt*34);throttle=Math.max(throttle,1);}
-   const maxSp=turbo?29:18.5;
-   if(throttle>0)G.speed+=throttle*(turbo?27:18)*dt;
-   else if(throttle<0)G.speed+=throttle*21*dt;
-   else G.speed-=G.speed*1.35*dt;
+   const turbo=G.turboOn>0,cfgNow=chapterCfg(G.chapter),newMoto=G.chapter>=8;
+   if(turbo){G.turboOn-=dt;G.turbo=Math.max(0,G.turbo-dt*(newMoto?27:34));throttle=Math.max(throttle,1);}
+   const maxSp=(turbo?(newMoto?33:29):(newMoto?21.5:18.5))*(cfgNow.rain?.88:1);
+   if(throttle>0)G.speed+=throttle*(turbo?(newMoto?31:27):(newMoto?21:18))*dt;
+   else if(throttle<0)G.speed+=throttle*(cfgNow.rain?15:21)*dt;
+   else G.speed-=G.speed*(cfgNow.rain?.85:1.35)*dt;
    G.speed=clamp(G.speed,-6,maxSp);
-   if(Math.abs(G.speed)>.4)G.heading+=steer*1.78*dt*clamp(Math.abs(G.speed)/8,0,1)*(G.speed<0?-1:1);
+   if(Math.abs(G.speed)>.4)G.heading+=steer*(cfgNow.rain?1.28:1.78)*dt*clamp(Math.abs(G.speed)/8,0,1)*(G.speed<0?-1:1);
    if(G.grounded&&trainUnder(player.position.x,player.position.z)&&Math.abs(G.y-TRAIN_ROOF_Y)<.1)G.onTrain=true;
    if(G.onTrain&&G.grounded)player.position.x+=train.speed*dt; // the roof carries Mio
    let nx=player.position.x+Math.sin(G.heading)*G.speed*dt;
@@ -1845,18 +2504,20 @@ function step(dt){
    camera.position.set(player.position.x-Math.sin(camYaw)*12.5+(Math.random()-.5)*shake,
      6.8+G.y*.82+(Math.random()-.5)*shake,player.position.z-Math.cos(camYaw)*12.5);
    camera.lookAt(player.position.x+Math.sin(camYaw)*7,1.8+G.y*.9,player.position.z+Math.cos(camYaw)*7);
-   const tg=TARGETS[G.objective];
+   const tg=TARGETS[G.objective]||HOME;
    arrow3d.position.set(player.position.x,3.6+G.y+Math.sin(now*.005)*.25,player.position.z);
    arrow3d.rotation.y=Math.atan2(tg.x-player.position.x,tg.z-player.position.z);
    marker.arrow.position.y=4.4+Math.sin(now*.006)*.5;marker.arrow.rotation.y+=dt*2;
    /* story events on the long delivery: the phone never stops! */
-   if(G.objective===1&&G.deliverTime>6&&!G.phoneEvents.hospital){G.phoneEvents.hospital=true;
+   const delivering=G.chapter===1?G.objective===1
+     :(G.stops[G.objective]&&G.stops[G.objective].kind==="deliver");
+   if(delivering&&G.deliverTime>6&&!G.phoneEvents.hospital){G.phoneEvents.hospital=true;
      sRing();showBubble(mio,"phoneHospital","cat",3200);}
-   if(G.objective===1&&G.deliverTime>42&&!G.phoneEvents.baby){G.phoneEvents.baby=true;
+   if(delivering&&G.deliverTime>42&&!G.phoneEvents.baby){G.phoneEvents.baby=true;
      sRing();showBubble(mio,"phoneBaby","cat",3200);}
-   if(G.objective===1&&!police.triggered&&(G.deliverTime>12||player.position.z>-20)&&
+   if(delivering&&!police.triggered&&G.deliverTime>11&&
       Math.hypot(tg.x-player.position.x,tg.z-player.position.z)>58)triggerPolice();
-   if(G.objective===1&&player.position.x>35&&player.position.x<195&&
+   if(delivering&&player.position.x>35&&player.position.x<195&&
       player.position.z>-15&&player.position.z<95)hint("hintTrain");
    /* coins */
    for(const c of coins){if(c.taken)continue;
@@ -1877,7 +2538,7 @@ function step(dt){
      s.position.set(player.position.x+Math.sin(now*.01+i)*.3,2.9+G.y+ph*1.6,player.position.z);
      s.scale.setScalar(.25+ph*.5);s.material.opacity=.55*(1-ph);});
    G.miniT+=dt;if(G.miniT>.16){G.miniT=0;drawMiniMap();}
-   if(Math.hypot(tg.x-player.position.x,tg.z-player.position.z)<5.2&&Math.abs(G.speed)<10&&G.y<2)arriveObjective();
+   if(TARGETS[G.objective]&&Math.hypot(tg.x-player.position.x,tg.z-player.position.z)<5.2&&Math.abs(G.speed)<10&&G.y<2)arriveObjective();
  }
  /* living city always moves (except paused map) */
  if(!G.paused){
@@ -1953,8 +2614,8 @@ function loop(){requestAnimationFrame(loop);const now=performance.now();
  /* living atmosphere: fog breathes very slowly, warmer near the horizon sun */
  const q=QUALITY_TIERS[Q.tier],breath=Math.sin(now*.00005)*7;
  scene.fog.near=q.fogNear+breath;scene.fog.far=q.fogFar+breath*1.6;
- sun.intensity=camera.position.z>420?.5:1.85; /* interiors: soft cinematic light, no washout */
- if(camera.position.z>620)sunFollow(0,HOSPITAL_Z);else if(camera.position.z>420)sunFollow(0,500);else sunFollow(player.position.x,player.position.z);
+ sun.intensity=camera.position.z>1050?.35:camera.position.z>420?.55:sunBase; /* interiors: soft cinematic light, no washout */
+ if(camera.position.z>1050)sunFollow(0,HONEY_Z);else if(camera.position.z>820)sunFollow(0,WEDDING_Z);else if(camera.position.z>620)sunFollow(0,HOSPITAL_Z);else if(camera.position.z>420)sunFollow(0,500);else sunFollow(player.position.x,player.position.z);
  sky.position.set(camera.position.x,0,camera.position.z); // sky dome travels with the camera (house is far away)
  renderer.render(scene,camera);}
 
@@ -2021,14 +2682,87 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  ok("ultra graphics: coins instanced in one draw",!!window.__coinMesh&&coins.length>200);
  ok("ultra graphics: PBR env reflections + micro maps",!!scene.environment&&!!microNormal&&!!microRough&&paintMat(0x123456).envMapIntensity>1);
  ok("ultra graphics: glow bloom + grade overlay",GLOW_OBJECTS.length>0&&!!$("grade"));
+ /* ---- 10 chapters (Wilson's full go-ahead, 31/12/2026) ---- */
+ ok("10 chapters with titles and cities",CHAPTERS.length===10&&
+   CHAPTERS.every(c=>c.titleEn&&c.titlePt&&c.city)&&CHAPTERS[9].titlePt==="O Casamento");
+ ok("map bigger every chapter, ch.10 biggest",
+   CHAPTERS.every((c,i)=>i===0||c.world>CHAPTERS[i-1].world)&&CHAPTERS[0].world===306&&CHAPTERS[9].world===612);
+ ok("police grows 1 to at least 15, motos join in the middle",
+   CHAPTERS[0].police===1&&CHAPTERS[9].police>=15&&
+   CHAPTERS.every((c,i)=>i===0||c.police>=CHAPTERS[i-1].police)&&
+   CHAPTERS[3].bikes>=1&&CHAPTERS[9].bikes>=5);
+ ok("deliveries and goals grow with the story",
+   CHAPTERS[1].deliveries===2&&CHAPTERS[5].deliveries===4&&CHAPTERS[8].deliveries===5&&
+   CHAPTERS[8].goal>CHAPTERS[1].goal&&CHAPTERS[3].rain===true);
+ ok("Mia and Kaleno named everywhere",
+   L.en.titleSub.includes("Mia")&&L.en.titleSub.includes("Kaleno")&&
+   L.pt.introMiss.includes("Kaleno")&&L.pt.baker.includes("Mia")&&
+   CHAPTERS[4].titlePt.includes("Filhinho")&&CHAPTERS[9].intro.flat().join(" ").includes("Mia"));
+ ok("final phrase EN/PT",L.en.finalPhrase==="Mio and Mia will return soon"&&
+   L.pt.finalPhrase==="Mio e Mia voltarão em breve");
+ ok("round shiny 3D coins",window.__coinMesh.geometry.args[0]===window.__coinMesh.geometry.args[1]&&
+   window.__coinMesh.geometry.args[3]>=20&&trainCoins[0].m.geometry.args[3]>=20);
+ renderChapters();
+ ok("chapter select lists all 10 open",chapterBtns.length===10);
+ startChapter(2);while(G.cut)nextStep();startRide();
+ ok("chapter 2: Brooklyn, 2 deliveries, bigger map",G.chapter===2&&WORLD===340&&
+   G.stops.length===5&&G.mode==="ride"&&G.objective===0&&
+   coins.filter(c=>!c.taken).length>150);
+ player.position.set(G.stops[0].x,0,G.stops[0].z);G.y=0;G.speed=0;step(.016);
+ while(G.cut)nextStep();
+ ok("chapter 2 pickup starts delivery timer",G.objective===1&&G.timer>60&&moto.userData.pkg.visible);
+ player.position.set(G.stops[1].x,0,G.stops[1].z);G.y=0;G.speed=0;step(.016);
+ while(G.cut)nextStep();
+ ok("chapter 2 delivery pays toward hospital",G.objective===2&&G.money>0&&G.deliveriesDone===1);
+ triggerPolice();
+ ok("chapter 2 police fleet is 2 cars",activePoliceCounts().cars===2&&activePoliceCounts().bikes===0);
+ player.position.set(HIDE_SPOT.x,0,HIDE_SPOT.z);G.y=0;G.speed=0;
+ step(.4);step(.4);step(.4);
+ ok("fleet fooled by red disguise",police.state==="confused"&&G.disguised);
+ startChapter(4);while(G.cut)nextStep();startRide();step(.016);
+ ok("chapter 4 rain falls",chapterCfg(4).rain&&rainPts.visible===true);
+ startChapter(10);while(G.cut)nextStep();startRide();
+ ok("chapter 10: Long Island biggest map, wedding route",WORLD===612&&G.stops.length===7&&
+   G.stopLabels[6]().includes("church"));
+ triggerPolice();
+ ok("chapter 10 fleet: 15 cars + 5 police motos",
+   activePoliceCounts().cars===15&&activePoliceCounts().bikes===5);
+ stopPolice();
+ ok("wedding cast ready: Mio, Mia, Kaleno page boy",
+   miaWedding.userData.species==="cat"&&kalenoWedding.userData.species==="cat"&&
+   WEDDING_LINES.some(l=>l[1].includes("God blesses our little life"))&&
+   WEDDING_LINES.some(l=>l[2].includes("Deus abençoa a nossa vidinha"))&&
+   WEDDING_LINES.some(l=>l[2].includes("saiu do coma")));
+ startWeddingScene();ok("wedding scene plays",G.mode==="cut"&&!!G.cut);
+ while(G.cut)nextStep();
+ startHoneymoon();step(.5);
+ ok("honeymoon drive with convoy under the moon",G.drive===true&&G.driveT>0&&
+   honeyCars.length===9&&honeyCars[0].g.position.x>-34);
+ while(G.cut)nextStep();
+ ok("final screen: Mio and Mia will return soon",
+   $("finalScreen").style.display==="flex"&&$("finalPhrase").textContent==="Mio and Mia will return soon"&&
+   G.completed[10]===true);
+ lang="pt";applyLang();
+ ok("final phrase in PT",$("finalPhrase").textContent==="Mio e Mia voltarão em breve");
+ lang="en";applyLang();
  return R;}
 window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,mioVoice,ANIMAL_SOUNDS,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME,
- quality:()=>({mode:Q.mode,tier:Q.tier,fps:Math.round(Q.fps)}),setQualityMode,applyQuality,QUALITY_TIERS,GLOW_OBJECTS};
+ quality:()=>({mode:Q.mode,tier:Q.tier,fps:Math.round(Q.fps)}),setQualityMode,applyQuality,QUALITY_TIERS,GLOW_OBJECTS,
+ CHAPTERS,chapterCfg,startChapter,layoutStops,layoutCoins,policeFleet,activePoliceCounts,stopPolice,
+ startWeddingScene,startHoneymoon,showFinal,renderChapters,openChapters,miaWedding,mioWedding,kalenoWedding,
+ honeyCars,WEDDING_LINES,HONEY_LINES,get WORLD(){return WORLD;}};
 addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();applyQuality(Q.tier);syncCoins();
 camera.position.set(HOME.x+14,8,HOME.z+14);camera.lookAt(HOME.x,2,HOME.z-4);
+const autoChapter=parseInt((location.search.match(/[?&]chapter=(\d+)/)||[])[1]);
+if(autoChapter>=1&&autoChapter<=10){G.chapter=autoChapter;setWorld(autoChapter);
+ if(autoChapter>1)layoutStops(chapterCfg(autoChapter));layoutCoins();
+ motoUpgrade.visible=autoChapter>=8;applyLang();updateHUD();}
 if(/[?&]auto=intro/.test(location.search)){$("titleScreen").style.display="none";startIntro();}
 if(/[?&]auto=ride/.test(location.search)){$("titleScreen").style.display="none";startRide();G.speed=11;}
 if(/[?&]auto=hospital/.test(location.search)){$("titleScreen").style.display="none";startHospitalScene();}
+if(/[?&]auto=chapters/.test(location.search)){openChapters();}
+if(/[?&]auto=wedding/.test(location.search)){$("titleScreen").style.display="none";G.chapter=10;startWeddingScene();}
+if(/[?&]auto=honeymoon/.test(location.search)){$("titleScreen").style.display="none";G.chapter=10;startHoneymoon();}
 if(/[?&]test=1/.test(location.search)){const r=runTests();
  document.title="TESTS "+r.filter(x=>x.ok).length+"/"+r.length;
  console.log(r.map(x=>(x.ok?"PASS ":"FAIL ")+x.name).join("\n"));}

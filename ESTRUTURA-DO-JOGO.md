@@ -261,3 +261,40 @@
   guardada); AUTO mede FPS real e desce antes de travar.
 - Fora, por custo no celular fraco: SSR, SSAO, depth of field, motion blur e
   filtro CSS de tela cheia (testado e removido).
+
+
+## Os 10 capítulos construídos — aval total de Wilson (31/12/2026 11:37)
+> Wilson: "você já tem um aval pra fazer os dez capítulos... pode mandar bala...
+> não precisa mais de aprovação". Nomes dele: a gatinha chama **Mia**, o filhinho
+> bebê chama **Kaleno** (com K). Nomes aplicados em todo o jogo, capítulo 1 incluso.
+- Seleção de capítulos na tela inicial (todos abertos, ✅ nos terminados,
+  progresso salvo no aparelho), botão de próximo capítulo ao terminar, voltar
+  aos capítulos. Capítulo 1 continua como aprovado, só ganhou os nomes e as
+  moedinhas redondas.
+- Mapa maior a cada capítulo: 612×612 (Nova York) → 680 Brooklyn → 748 Queens
+  → 816 Bronx → 884 Jersey City → 952 Hoboken → 1020 Newark → 1088 Yonkers →
+  1156 Staten Island → **1224×1224 Long Island** (capítulo 10, o maior).
+  Distritos continuam em chunks ao redor do Mio; qualidade adaptativa mantida.
+- Entregas por capítulo: 1, 2, 2, 3, 3, 4, 4, 4, 5, 3 (+ igreja). Timer
+  generoso calculado pela distância; atrasar reduz a gorjeta, nunca trava.
+- Polícia cômica graduada: 1, 2, 3, 4, 5, 6, 8, 10, 12, **15 carrinhos** no
+  capítulo 10, com policiais de moto entrando do meio para o fim (0,0,0,1,1,2,
+  2,3,4,**5 motos**). Esconder atrás do caminhão e trocar amarelo→vermelho
+  despista a frota toda; o caminhão espera adiante do Mio nos capítulos grandes.
+- Moedinhas **redondas 3D brilhantes** (cilindro dourado metálico instanciado,
+  1 draw call), fileiras ao longo de cada rota, becos e rampa do trem.
+- Cada capítulo abre com historinha (casa/hospital/igreja, balõezinhos EN/PT)
+  e fecha com visita à Mia, ela melhorando: mexe o bigodinho → respira calma →
+  patinha treme → pálpebras tremem → aperta a patinha → sorri dormindo →
+  **abre os olhos** (cap. 9, ela fala) → casamento.
+- Capítulo 4: noite de chuva (chuva 3D + rua escorregadia). Capítulo 8:
+  motinha nova (spoiler, faixas douradas, mais velocidade e turbo).
+- Capítulo 10 cinematográfico: casamento na igreja (Mio de terno, Mia de
+  vestido branco, Kaleno pajem com as alianças, 12 bichinhos amigos de terno/
+  vestido), conversa fofa — "não via a hora de estar casado... ela saiu do
+  coma para viver o melhor da vida... Deus abençoa a nossa vidinha" — depois
+  passeio de carro conversível para a lua de mel em noite de lua, 8 carrinhos
+  com os bichinhos de terno seguindo atrás, acelerando rumo ao horizonte, e a
+  frase final: **"Mio e Mia voltarão em breve"** / "Mio and Mia will return soon".
+- Testes 64/64 (21 novos de capítulos). Nenhuma vitrine nova nesta etapa:
+  Wilson joga primeiro, depois anuncia.

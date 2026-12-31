@@ -247,3 +247,22 @@
 - Testes 43/43 (4 novos de gráficos), conferência visual antes/depois em
   tamanho de celular. Gameplay, história, HUD, áudio e botão de apoio intactos.
   Nenhuma vitrine nova.
+
+
+## 31/12/2026 11:37 — aval total: os 10 capítulos construídos
+- Wilson deu aval para fazer os dez capítulos sem aprovação por capítulo
+  ("pode mandar bala"), com os nomes: gatinha **Mia**, filhinho **Kaleno** (com K).
+- Construído e publicado no mesmo link: seleção de capítulos (todos abertos,
+  progresso salvo), mapa crescendo capítulo a capítulo (612² Nova York até
+  1224² Long Island), cidades ao redor (Brooklyn, Queens, Bronx, Jersey City,
+  Hoboken, Newark, Yonkers, Staten Island), entregas 1→5, polícia cômica de
+  1 carrinho até **15 carros + 5 motos** no capítulo 10, moedinhas redondas
+  3D brilhantes, historinha de entrada e visita à Mia em cada capítulo,
+  chuva escorregadia no capítulo 4, motinha nova no 8, Mia acordando no 9.
+- Final do capítulo 10: casamento (Kaleno pajem com as alianças, amigos de
+  terno), conversa fofa com "Deus abençoa a nossa vidinha", lua de mel de
+  carro em noite de lua com os bichinhos seguindo atrás e a frase
+  "Mio e Mia voltarão em breve".
+- Capítulo 1 preservado como aprovado (só nomes Mia/Kaleno + moedas redondas).
+  HUD, áudio, ultra graphics, botão de apoio e licença mantidos.
+- Testes 64/64. Nenhuma vitrine nova — Wilson joga primeiro.
