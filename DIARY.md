@@ -25,3 +25,24 @@
   código, sem a renderização premium da imagem). Lapidar com o teste dele no celular.
 - Vitrines (AI Lounge etc.) só depois do ok de Wilson nesta primeira tela.
 - Botão 💚 Support the creator (Ko-fi) desde o nascimento, como nos projetos abertos dele.
+
+## 30/12/2026 (noite) — visual fotorrealista do Main Street 3D aplicado
+
+- Wilson testou a Fase 1, gostou muito e pediu (21:37–21:38): mesma textura,
+  sombreamento e ar fotorrealista do Main Street 3D no cenário (sombras longas,
+  asfalto texturizado, árvores redondinhas, carros, luz quente) e também na
+  estrutura do Mio e dos bichinhos, sem perder o design voxel dele.
+- Receita transplantada do código do Main Street: sombras reais suaves
+  (PCFSoft, mapa 2048) com sol baixo e quente seguindo o Mio (sombras longas),
+  céu em degradê quente, névoa pêssego, luz de preenchimento fria, tone mapping
+  de filme (ACES) + sRGB, materiais plásticos premium levemente brilhantes em
+  todos os blocos (Mio, bichinhos, motinha), pintura de carro/moto com brilho
+  metálico e vidro de verdade, farol e postes acesos com emissivo, moedas de
+  ouro com brilho, árvores redondinhas de esferas, asfalto com grão e meio-fio,
+  calçada com juntas, fachadas com junta de tijolo e janela com moldura/peitoril,
+  luz quente dentro da casinha. Manchinha falsa de sombra quase zerada.
+- Gameplay, fases e textos intactos; nenhuma vitrine publicada. Testes 19/19.
+  Conferência visual em Chromium headless (rua e casinha).
+- Fidelidade honesta: Mio ~70% → ~78% da referência (design igual, agora com
+  plástico premium, luz profissional e sombra real; continua bloco em código,
+  sem a renderização da imagem); cenário ~65% → ~80% do ar do Main Street.
