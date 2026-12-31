@@ -308,3 +308,8 @@
   Wilson joga primeiro, depois anuncia.
 - Cadeado publicado e conferido (testes 72/72); Wilson autorizou anunciar o
   jogo completo nas plataformas (31/12/2026 12:02) — textos em SHOWCASE.md.
+- Disfarce completo (Wilson, 31/12/2026 13:38): ao se esconder atrás do
+  caminhão, o Mio troca a jaqueta amarela pela vermelha E põe adesivo
+  vermelho no baú da motinha (baú inteiro vermelho com a patinha); depois
+  manda o balãozinho "Bye bye, friends! See you next time! 😹" /
+  "Tchau, tchau, amigos! Até a próxima! 😹" com risadinha. Testes 75/75.

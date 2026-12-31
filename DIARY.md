@@ -285,3 +285,19 @@
 - Wilson autorizou em seguida (12:02) anunciar nas plataformas que o jogo está
   completo, com resumo breve da historinha — textos em SHOWCASE.md; publicação
   nas vitrines é etapa separada no navegador.
+
+## 31/12/2026 13:38 — disfarce completo: baú vermelho + bye-bye (pedido do Wilson)
+- Ryan Allis pediu na AI Lounge um clipe de 20s do Mio se escondendo atrás do
+  caminhão e trocando para a jaqueta vermelha. Wilson viu a primeira versão
+  do clipe e pediu melhor: zoom no gatinho mostrando claramente a troca,
+  motinha de um lado do caminhão e polícia pelo outro, adesivo vermelho no
+  bauzinho (jaqueta vermelha E baú vermelho), polícia indo para uma direção
+  e ele para a outra, balãozinho "bye bye amigos, até a próxima" com risadinha.
+- Ajuste no jogo: o disfarce agora deixa o baú de entrega vermelho junto
+  (adesivo vermelho com a patinha, laterais e tampa), voltando ao amarelo
+  quando o disfarce sai. Depois do balão do disfarce, o Mio manda o
+  "Bye bye, friends! See you next time! 😹" / "Tchau, tchau, amigos! Até a
+  próxima! 😹" com risadinha de gatinho.
+- Testes 75/75 (3 novos: baú vermelho, baú volta ao amarelo, bye-bye EN/PT).
+- Clipe v2 gravado do jogo real para aprovação do Wilson antes de postar
+  na AI Lounge: clipe-ryan-perseguicao-v2.mp4.

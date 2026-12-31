@@ -205,7 +205,7 @@ en:{logoSub:"Mio & Mia · 10 chapters",support:"Support the creator",gas:"GAS!",
  mapTitle:"📱 Mio's GPS — New York",mapLegend:"🐱 you · ⭐ delivery · 🟩 alley · 🚆 train · 🚓 police",closeMap:"✕ CLOSE",
  payLbl:"💚 Payment received!",balance:"Balance: ",
  objPickup:"📦 Pick up the package at the bakery!",objDeliver:"🍕 Deliver it to Mrs. Rabbit's house!",objMarket:"🥛 Buy milk at the market stand!",objHome:"🏠 Take the milk home to Kaleno!",
- hintJoy:"🕹️ Move the joystick to ride!",hintGas:"Hold the green GAS button to go faster!",hintTurbo:"🔥 Turbo is charged — tap TURBO on the straight!",hintGps:"📱 Tap the mini-map or Mio's phone to open the GPS!",hintPolice:"🚓 Police! Hide behind the big truck and stop!",hintTrain:"🚆 Ride up the ramp, steer onto the train roof!",police:"Hey! Slow down, crazy cat! 🚓",policeConfused:"Huh? Where did the yellow jacket go? 🤔",mioDisguise:"Red jacket, red helmet… nobody saw me! 😎",trainRide:"Train roof express! Woo-hoo! 🚆🐱",
+ hintJoy:"🕹️ Move the joystick to ride!",hintGas:"Hold the green GAS button to go faster!",hintTurbo:"🔥 Turbo is charged — tap TURBO on the straight!",hintGps:"📱 Tap the mini-map or Mio's phone to open the GPS!",hintPolice:"🚓 Police! Hide behind the big truck and stop!",hintTrain:"🚆 Ride up the ramp, steer onto the train roof!",police:"Hey! Slow down, crazy cat! 🚓",policeConfused:"Huh? Where did the yellow jacket go? 🤔",mioDisguise:"Red jacket, red sticker on the box… nobody saw me! 😎",mioBye:"Bye bye, friends! See you next time! 😹",trainRide:"Train roof express! Woo-hoo! 🚆🐱",
  intro1:"Zzz… Kaleno is sleeping, Mia, my love. 💤",intro2:"Mia, you're going to pull through. I know it. 💚",introMiss:"I miss you so much… I'm taking care of Kaleno. 🥺",introMarry:"Wake up soon — by year's end, we must marry. 💍",intro3:"The fridge is almost empty… and today's hospital bill is due. 🏥",
  intro4:"Day, medicine, nurses — I'll pay it all, delivery by delivery! 🏍️",intro5:"Let's go! For you two! Thumbs up! 👍",
  ring:"📱 Ring ring! A delivery — hospital money!",baker:"Mio! Hot package — and give Mia a hug from us! 🍕💚",mioGot:"Got it! Fast as lightning, for her! ⚡",
@@ -242,7 +242,7 @@ pt:{logoSub:"Mio & Mia · 10 capítulos",support:"Apoiar o criador",gas:"ACELERA
  mapTitle:"📱 GPS do Mio — Nova York",mapLegend:"🐱 você · ⭐ entrega · 🟩 beco · 🚆 trem · 🚓 polícia",closeMap:"✕ FECHAR",
  payLbl:"💚 Pagamento recebido!",balance:"Saldo: ",
  objPickup:"📦 Pegue o pacote na padaria!",objDeliver:"🍕 Entregue na casa da Dona Coelha!",objMarket:"🥛 Compre leite na banquinha do mercado!",objHome:"🏠 Leve o leite para casa, para o Kaleno!",
- hintJoy:"🕹️ Mexa o joystick para andar!",hintGas:"Segure o botão verde ACELERA para ir mais rápido!",hintTurbo:"🔥 O turbo encheu — toca no TURBO na reta!",hintGps:"📱 Toque no mapinha ou no celular do Mio para abrir o GPS!",hintPolice:"🚓 Polícia! Esconda atrás do caminhãozão e pare!",hintTrain:"🚆 Suba a rampa e vire para o teto do trem!",police:"Ei! Devagar, gato doido! 🚓",policeConfused:"Ué? Cadê a jaqueta amarela? 🤔",mioDisguise:"Jaqueta vermelha, capacete vermelho… ninguém viu! 😎",trainRide:"Expresso no teto do trem! Uhuu! 🚆🐱",
+ hintJoy:"🕹️ Mexa o joystick para andar!",hintGas:"Segure o botão verde ACELERA para ir mais rápido!",hintTurbo:"🔥 O turbo encheu — toca no TURBO na reta!",hintGps:"📱 Toque no mapinha ou no celular do Mio para abrir o GPS!",hintPolice:"🚓 Polícia! Esconda atrás do caminhãozão e pare!",hintTrain:"🚆 Suba a rampa e vire para o teto do trem!",police:"Ei! Devagar, gato doido! 🚓",policeConfused:"Ué? Cadê a jaqueta amarela? 🤔",mioDisguise:"Jaqueta vermelha, adesivo vermelho no baú… ninguém viu! 😎",mioBye:"Tchau, tchau, amigos! Até a próxima! 😹",trainRide:"Expresso no teto do trem! Uhuu! 🚆🐱",
  intro1:"Zzz… o Kaleno dormindo, Mia, meu amor. 💤",intro2:"Mia, você vai sair dessa. Eu sei que vai. 💚",introMiss:"Estou com tanta saudade… estou cuidando do Kaleno. 🥺",introMarry:"Acorda logo — até o fim do ano a gente tem que casar. 💍",intro3:"A geladeira quase vazia… e hoje vence a conta do hospital. 🏥",
  intro4:"Dia, remédio, enfermeiros — eu pago tudo, entrega por entrega! 🏍️",intro5:"Bora! Por vocês dois! Sinal de positivo! 👍",
  ring:"📱 Trim trim! Uma entrega — dinheiro do hospital!",baker:"Mio! Pacote quente — e dá um abraço na Mia por nós! 🍕💚",mioGot:"Peguei! Rápido como um raio, por ela! ⚡",
@@ -830,10 +830,12 @@ function makeMio(){
  mio.userData.detailCount=countMeshes(mio);
  return mio;
 }
-const pawTex=canvasTex(128,128,(x)=>{x.fillStyle="#ffb900";x.fillRect(0,0,128,128);
+function pawTexture(bg){return canvasTex(128,128,(x)=>{x.fillStyle=bg;x.fillRect(0,0,128,128);
  x.fillStyle="#fff";x.fillRect(0,18,128,16);x.fillStyle="#111111";
  x.beginPath();x.ellipse(64,86,24,19,0,0,7);x.fill();
- [[34,58],[54,46],[76,46],[95,58]].forEach(p=>{x.beginPath();x.ellipse(p[0],p[1],10,13,0,0,7);x.fill();});});
+ [[34,58],[54,46],[76,46],[95,58]].forEach(p=>{x.beginPath();x.ellipse(p[0],p[1],10,13,0,0,7);x.fill();});});}
+const pawTex=pawTexture("#ffb900");
+const pawTexRed=pawTexture("#ee3333");   /* red sticker for the disguise (Wilson 31/12) */
 function makeMoto(){
  const g=new THREE.Group();
  const wheel=(x,z)=>{const w=new THREE.Group();w.position.set(x,.42,z);g.add(w);
@@ -867,15 +869,17 @@ function makeMoto(){
  box(g,0,1.08,-.35,.56,.06,.7,PAL.black);                             // seat top stitching plate
  const boxMats=[mat(PAL.yellow),mat(PAL.yellow),mat(PAL.black),mat(PAL.black),
    new THREE.MeshStandardMaterial({map:pawTex,roughness:.38}),new THREE.MeshStandardMaterial({map:pawTex,roughness:.38})];
+ const boxMatsRed=[mat(0xee3333),mat(0xee3333),mat(PAL.black),mat(PAL.black),
+   new THREE.MeshStandardMaterial({map:pawTexRed,roughness:.38}),new THREE.MeshStandardMaterial({map:pawTexRed,roughness:.38})];
  const dbox=new THREE.Mesh(unitBox,boxMats);dbox.position.set(0,1.45,-1.05);dbox.scale.set(1.05,1.05,.95);dbox.castShadow=true;dbox.receiveShadow=true;g.add(dbox);
  box(g,0,2.02,-1.05,1.1,.1,1.0,PAL.black);                            // delivery box lid
- box(g,0,1.98,-1.05,.7,.06,.6,PAL.yellow);                            // inner yellow surface on top
+ const lidTop=box(g,0,1.98,-1.05,.7,.06,.6,PAL.yellow);               // inner surface on top (red sticker covers it in disguise)
  box(g,0,.9,-1.05,1.08,.12,.98,PAL.black);                            // thick black band underneath
  const pkg=new THREE.Group();pkg.position.set(0,2.25,-1.05);pkg.visible=false;g.add(pkg);
  box(pkg,0,0,0,.8,.28,.8,0xe8c98a);box(pkg,0,.16,0,.82,.05,.2,0xc0392b);box(pkg,0,.16,0,.2,.05,.82,0xc0392b);
  const milk=new THREE.Group();milk.position.set(.55,.95,.35);milk.visible=false;g.add(milk);
  box(milk,0,0,0,.34,.5,.3,0xf2f2f2);box(milk,0,.32,0,.2,.16,.2,0x3a7bd5);
- g.userData={wf,wb,pkg,milk,phone,detailCount:countMeshes(g)};
+ g.userData={wf,wb,pkg,milk,phone,dbox,boxMats,boxMatsRed,lidTop,detailCount:countMeshes(g)};
  blob(g,1.15);
  return g;
 }
@@ -1552,6 +1556,8 @@ function stopPolice(){police.active=false;police.state="idle";policeCar.visible=
 function setDisguise(red){
  G.disguised=!!red;
  mio.userData.outfit.forEach(m=>m.material=fabricMat(red?0xee3333:PAL.lime));
+ if(moto.userData.dbox){moto.userData.dbox.material=red?moto.userData.boxMatsRed:moto.userData.boxMats;
+   moto.userData.lidTop.material=mat(red?0xee3333:PAL.yellow);}   /* red sticker on the box too (Wilson 31/12) */
  if(mio.userData.helmetParts){mio.userData.helmetParts[0].material=mat(red?0xee3333:PAL.black);
    mio.userData.helmetParts[1].material=mat(red?0xffffff:PAL.yellowVivid);}
 }
@@ -1587,7 +1593,9 @@ function resolvePolice(byTrain){
  police.state="confused";police.leaveT=0;hideMarker.visible=false;
  for(const u of policeFleet)if(u.active){u.state="confused";u.leaveT=0;}
  if(!byTrain){setDisguise(true);G.turbo=clamp(G.turbo+35,0,100);updateHUD();
-   showBubble(mio,"mioDisguise","cat",3000);}
+   showBubble(mio,"mioDisguise","cat",3000);
+   setTimeout(()=>{if(G.disguised&&G.mode==="ride"){showBubble(mio,"mioBye","cat",3000);
+     [0,160,320].forEach(d=>setTimeout(()=>animalVoice("cat",.8),d));}},3200);}  /* bye-bye + giggle (Wilson 31/12) */
  else showBubble(policeCar,"policeConfused","monkey",2800);
 }
 
@@ -2682,6 +2690,10 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  player.position.set(HIDE_SPOT.x,0,HIDE_SPOT.z);G.y=0;G.speed=0;
  step(.4);step(.4);step(.4);
  ok("hide behind truck + red disguise",police.state==="confused"&&G.disguised&&!hideMarker.visible);
+ ok("red sticker turns the delivery box red",moto.userData.dbox.material===moto.userData.boxMatsRed);
+ setDisguise(false);ok("disguise off: box back to yellow",moto.userData.dbox.material===moto.userData.boxMats);
+ setDisguise(true);
+ ok("bye-bye bubble EN/PT",L.en.mioBye.includes("Bye bye")&&L.pt.mioBye.includes("Tchau"));
  ok("train ramp and deck heights",surfaceHeight(121,TRAIN_Z-6.5)>3&&surfaceHeight(163,TRAIN_Z-6.5)===7.2);
  train.x=160;player.position.set(160,TRAIN_ROOF_Y,TRAIN_Z);G.y=TRAIN_ROOF_Y;G.vy=0;G.grounded=true;G.onTrain=false;G.speed=0;
  const trainStartX=player.position.x;step(.016);
