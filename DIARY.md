@@ -211,3 +211,39 @@
   pelo desenho do som, grau estimado ~75% de um bicho de verdade.
 - Testes 39/39. Sirene, buzina, musiquinha, botão de volume e volume alto de
   cara mantidos. Nenhuma vitrine nova.
+
+## 31/12/2026 00:55 — Prompt Mestre Ultra Graphics aplicado
+- Wilson enviou o PROMPT MESTRE — ULTRA GRAPHICS (guardado em
+  PROMPT-MESTRE-ULTRA-GRAPHICS.md) e autorizou expressamente mexer no código,
+  testar e publicar às 00:59. Regra dele: qualidade sem comprometer fluidez.
+- O que entrou de verdade: reflexos de ambiente PBR (pôr do sol procedural
+  assado uma vez com PMREM; pintura, vidro, metal e plástico refletem céu/sol/
+  chão), mapas procedurais compartilhados (normal em pintura/metal/borracha/
+  folhas, roughness com desgaste no plástico e na pintura, bump no tecido e
+  no asfalto, mipmaps + anisotropia), janelas dos prédios emitindo luz quente
+  e letreiros neon emissivos, bloom econômico (halos aditivos nos postes em
+  1 desenho por distrito + farol do Mio, sem passe pesado de pós-processamento),
+  céu com disco/halo do sol, névoa de horizonte e nuvens altas, névoa dinâmica
+  respirando devagar, poeira dourada macia aditiva, grade cinematográfico por
+  exposição fílmica ACES + vignette quente (filtro CSS de tela cheia foi
+  testado e removido: pesava demais no celular fraco).
+- Instancing: as 236 moedinhas viraram 1 InstancedMesh (1 draw call);
+  distritos continuam em chunks com LOD por distância.
+- Qualidade adaptativa AUTO/ULTRA/ALTO/LEVE com botãozinho discreto ✨ abaixo
+  dos quadradinhos do HUD, escolha guardada no aparelho; AUTO mede o FPS real
+  e desce de nível antes de travar (resolução, sombra, névoa/distância, glow
+  e poeira), sobe só com folga sustentada.
+- Ficou de fora, com honestidade: SSR, SSAO, depth of field e motion blur
+  (passes caros que travariam o celular fraco e/ou tirariam o anti-aliasing);
+  reflexo de asfalto molhado virou brilho de pôr do sol no asfalto seco.
+- Medição (Chromium headless, renderizador por software, tamanho de celular):
+  antes ~7 fps e depois ~5,8 fps aquecido nesse ambiente sem GPU — custo de
+  fragmento dos reflexos/mapas; em GPU real o custo é bem menor e o AUTO
+  protege a fluidez descendo de nível. Draw calls na mesma região ~1.420 →
+  ~1.405 (moedas instanciadas compensam os halos).
+- Grau honesto: Mio ~84% → ~86% da referência voxel (material mais rico, mesmo
+  desenho); cenário ~84% → ~89%. Continua bloco desenhado em código, sem
+  render premium de imagem e sem promessa de AAA.
+- Testes 43/43 (4 novos de gráficos), conferência visual antes/depois em
+  tamanho de celular. Gameplay, história, HUD, áudio e botão de apoio intactos.
+  Nenhuma vitrine nova.

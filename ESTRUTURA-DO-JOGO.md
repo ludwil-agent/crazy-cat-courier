@@ -247,3 +247,17 @@
 - Mio com variação durante a corrida: miau curto, miau longo e ronrono.
 - Sons perto (com lado esquerdo/direito), ao pular assustado e nas conversas,
   sem bagunça; sirene, buzina, musiquinha e botão de volume mantidos.
+
+## Gráficos Ultra (Prompt Mestre de Wilson, 31/12/2026 00:55)
+- Prompt guardado em PROMPT-MESTRE-ULTRA-GRAPHICS.md para reaplicar nos outros
+  jogos. Regra fundamental: qualidade gráfica sem comprometer fluidez,
+  estabilidade ou desempenho no celular fraco; identidade voxel preservada.
+- Reflexos PBR de ambiente (PMREM de pôr do sol procedural), mapas procedurais
+  compartilhados (normal/roughness/bump), janelas e letreiros emissivos, bloom
+  econômico por halos aditivos, céu com sol/halo/nuvens, névoa dinâmica,
+  poeira dourada macia, grade por exposição ACES + vignette quente.
+- Moedinhas em InstancedMesh (1 draw call); distritos em chunks com LOD.
+- Qualidade adaptativa AUTO/ULTRA/ALTO/LEVE (botão ✨ discreto, escolha
+  guardada); AUTO mede FPS real e desce antes de travar.
+- Fora, por custo no celular fraco: SSR, SSAO, depth of field, motion blur e
+  filtro CSS de tela cheia (testado e removido).

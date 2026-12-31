@@ -12,6 +12,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-monospace,monospace;background:#87ceeb;color:#222}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* cinematic color grade: warm vignette + gentle top light, compositor-cheap (no extra render pass) */
+#grade{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 52%,rgba(43,20,8,.30) 100%),linear-gradient(180deg,rgba(255,190,110,.10),rgba(0,0,0,0) 34%,rgba(20,10,40,.12))}
+#btnQuality{position:fixed;left:8px;top:318px;z-index:26;opacity:.55;padding:5px 8px;font-size:11px;background:rgba(255,248,230,.72)}
+#btnQuality:hover,#btnQuality:focus-visible{opacity:.95}
+@media(max-width:640px){#btnQuality{top:292px}}
 .pill{border:3px solid #222;background:#fff8e6;border-radius:10px;padding:7px 11px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:3px 3px 0 #222}
 .pill:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #222}
 #topbar{position:fixed;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;z-index:30;pointer-events:none}
@@ -69,6 +74,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="grade"></div>
 <div id="topbar">
   <div id="logo">🐱 CRAZY CAT COURIER<small id="logoSub">Mio's first delivery · New York</small></div>
   <div class="sp"></div>
@@ -82,6 +88,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
   <input type="range" id="volRange" min="0" max="100" step="1" value="90" aria-label="Volume">
   <button type="button" id="volUp" aria-label="Volume up">+</button>
 </div>
+<button class="pill" id="btnQuality" aria-label="Graphics quality" title="Graphics quality">✨ AUTO</button>
 <button id="miniMap" style="display:none" aria-label="Open GPS map"><canvas id="miniMapCanvas" width="252" height="252"></canvas><span id="miniMapLabel">📱 GPS</span></button>
 <div id="hud" style="display:none">
   <button type="button" class="chip hudChip" id="chipCoins" aria-expanded="false"><span id="chipCoinsLabel">🪙 Coins</span><span class="chipDetail" id="chipCoinsDetail"></span></button>
@@ -150,6 +157,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 let lang="en";
 const L={
 en:{logoSub:"Mio's first delivery · New York",support:"Support the creator",gas:"GAS!",turbo:"TURBO",gps:"tap!",
+ qAuto:"✨ AUTO",qUltra:"✨ ULTRA",qHigh:"✨ HIGH",qOpt:"✨ SMOOTH",qTitle:"Graphics quality",
  titleSub:"<b>Level 1 — Mio's first delivery</b><br>Mio's beloved kitty is in a coma in the hospital. Every delivery pays her hospital bill and buys milk for their baby — and by year's end, they must marry. Ride, Mio, ride! 💚",
  play:"▶ PLAY",titleCtl:"Round joystick + GAS/TURBO · mini-map top-left · keyboard: WASD / arrows + Shift",
  mapTitle:"📱 Mio's GPS — New York",mapLegend:"🐱 you · ⭐ delivery · 🟩 alley · 🚆 train · 🚓 police",closeMap:"✕ CLOSE",
@@ -170,6 +178,7 @@ en:{logoSub:"Mio's first delivery · New York",support:"Support the creator",gas
  again:"↻ PLAY AGAIN",stats:(c,m,t,hp,hg)=>`🪙 Coins: <b>${c}</b> · 💵 Earned: <b>$${m.toFixed(2)}</b><br>🏥 Hospital today: <b>$${hp.toFixed(2)} / $${hg.toFixed(2)}</b> ${hp>=hg?"✅ PAID":""}<br>⏰ Delivery time: <b>${t}</b>`,
  late:"A little late, but delivered with love! 💚",ontime:"On time! Extra tip! ⭐",tapNext:"▶ tap"},
 pt:{logoSub:"Primeira entrega do Mio · Nova York",support:"Apoiar o criador",gas:"ACELERA!",turbo:"TURBO",gps:"toca!",
+ qAuto:"✨ AUTO",qUltra:"✨ ULTRA",qHigh:"✨ ALTO",qOpt:"✨ LEVE",qTitle:"Qualidade gráfica",
  titleSub:"<b>Fase 1 — A primeira entrega do Mio</b><br>A gatinha do Mio está em coma no hospital. Cada entrega paga a conta do hospital e compra o leite do filhinho — e até o fim do ano eles têm que casar. Corre, Mio, corre! 💚",
  play:"▶ JOGAR",titleCtl:"Joystick redondo + ACELERA/TURBO · mapinha no canto · teclado: WASD / setas + Shift",
  mapTitle:"📱 GPS do Mio — Nova York",mapLegend:"🐱 você · ⭐ entrega · 🟩 beco · 🚆 trem · 🚓 polícia",closeMap:"✕ FECHAR",
@@ -379,22 +388,56 @@ function engineSet(speed,turbo){if(!engineOsc)return;engineOsc.frequency.value=5
  engineGain.gain.value=muted?0:clamp(Math.abs(speed)/16,0,1)*.085;}
 
 /* ---------- three setup ---------- */
-const renderer=new THREE.WebGLRenderer({canvas:$("c"),antialias:true});
+/* Ultra Graphics master prompt (Wilson, 31/12/2026): cinematic quality with
+   fluidity first — PBR environment reflections, procedural micro-maps, cheap
+   additive glow instead of a heavy bloom pass, adaptive quality tiers. */
+const renderer=new THREE.WebGLRenderer({canvas:$("c"),antialias:true,powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 /* Main Street 3D look: soft real shadows, filmic tone mapping, warm low sun */
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
+renderer.toneMappingExposure=1.12;
+const MAX_ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy?(renderer.capabilities.getMaxAnisotropy()||4):4);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xf2c894);
 scene.fog=new THREE.Fog(0xf2c894,100,272);
 const camera=new THREE.PerspectiveCamera(62,1,.1,950);
-const sky=new THREE.Mesh(new THREE.SphereGeometry(760,24,14),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+const SUN_DIR=new THREE.Vector3(-48,40,28).normalize();
+const sky=new THREE.Mesh(new THREE.SphereGeometry(760,32,18),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{uSun:{value:SUN_DIR}},
  vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
- fragmentShader:"varying vec3 vP;void main(){float h=normalize(vP).y;vec3 c=mix(vec3(.99,.74,.47),vec3(.42,.64,.93),smoothstep(-.05,.55,h));gl_FragColor=vec4(c,1.);}"}));
+ fragmentShader:"varying vec3 vP;uniform vec3 uSun;void main(){vec3 d=normalize(vP);float h=d.y;"+
+  "vec3 c=mix(vec3(.99,.72,.44),vec3(.40,.62,.93),smoothstep(-.04,.55,h));"+
+  "c=mix(c,vec3(1.,.85,.62),pow(1.-abs(h),6.)*.55);"+                 // warm horizon haze
+  "float s=max(dot(d,uSun),0.);c+=vec3(1.,.72,.42)*pow(s,90.)*.85;"+  // sun halo
+  "c+=vec3(1.,.92,.78)*pow(s,900.)*2.2;"+                              // sun disc
+  "float cl=smoothstep(.55,.95,sin(d.x*7.+d.y*22.)*sin(d.z*5.-d.y*14.))*smoothstep(.12,.4,h)*.10;"+
+  "c=mix(c,vec3(1.,.97,.94),cl);gl_FragColor=vec4(c,1.);}"}));        // faint high clouds
 scene.add(sky);
-scene.add(new THREE.HemisphereLight(0xbcd4ff,0x8a5a3a,.75));
-const sun=new THREE.DirectionalLight(0xffc98a,1.7);sun.castShadow=true;
+/* PBR environment: a tiny procedural sunset room baked once with PMREM, so
+   paint, glass, metal and toy plastic reflect a real sky/sun/ground. */
+(function bakeEnvironment(){try{
+ const env=new THREE.Scene();
+ const domeGeo=new THREE.SphereGeometry(50,24,16),domePos=domeGeo.attributes.position,domeCol=[];
+ const cTop=new THREE.Color(.55,.72,1),cHor=new THREE.Color(1,.75,.45),cBot=new THREE.Color(.45,.30,.18),tmpC=new THREE.Color();
+ for(let i=0;i<domePos.count;i++){const h=domePos.getY(i)/50;
+  if(h>=0)tmpC.copy(cHor).lerp(cTop,Math.pow(Math.min(1,h*1.6),.7));
+  else tmpC.copy(cHor).lerp(cBot,Math.min(1,-h*1.8));
+  domeCol.push(tmpC.r,tmpC.g,tmpC.b);}
+ domeGeo.setAttribute("color",new THREE.Float32BufferAttribute(domeCol,3));
+ const dome=new THREE.Mesh(domeGeo,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true}));
+ env.add(dome);
+ const sunBall=new THREE.Mesh(new THREE.SphereGeometry(4,12,10),
+  new THREE.MeshBasicMaterial({color:new THREE.Color(2.6,1.8,.95)})); // HDR-ish, kept finite for PMREM
+ sunBall.position.copy(SUN_DIR).multiplyScalar(38);env.add(sunBall);
+ const groundGlow=new THREE.Mesh(new THREE.CircleGeometry(46,20),
+  new THREE.MeshBasicMaterial({color:new THREE.Color(.55,.42,.30)}));
+ groundGlow.rotation.x=-Math.PI/2;groundGlow.position.y=-6;env.add(groundGlow);
+ const pm=new THREE.PMREMGenerator(renderer);
+ scene.environment=pm.fromScene(env,.04).texture;pm.dispose();
+}catch(e){/* older browser: lights alone still carry the look */}})();
+scene.add(new THREE.HemisphereLight(0xbcd4ff,0x8a5a3a,.62)); // env map now carries part of the ambient
+const sun=new THREE.DirectionalLight(0xffc98a,1.85);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-72;sun.shadow.camera.right=72;
 sun.shadow.camera.top=72;sun.shadow.camera.bottom=-72;
@@ -410,13 +453,44 @@ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWi
 addEventListener("resize",resize);resize();
 
 const unitBox=new THREE.BoxGeometry(1,1,1);
+/* soft radial glow texture (DataTexture: no canvas gradient needed) — the
+   cheap bloom: additive sprites/points around lamps, headlights and signs */
+const glowTex=(()=>{const n=64,data=new Uint8Array(n*n*4);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x-n/2)/(n/2),dy=(y-n/2)/(n/2);
+  const d=Math.min(1,Math.hypot(dx,dy)),a=Math.pow(1-d,2.4),i=(y*n+x)*4;
+  data[i]=255;data[i+1]=255;data[i+2]=255;data[i+3]=Math.round(a*255);}
+ const tx=new THREE.DataTexture(data,n,n,THREE.RGBAFormat);tx.needsUpdate=true;return tx;})();
+const GLOW_OBJECTS=[]; // toggled by the quality tiers
+function addGlow(parent,x,y,z,size,color,opacity){
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,transparent:true,
+  opacity:opacity===undefined?.55:opacity,blending:THREE.AdditiveBlending,depthWrite:false}));
+ m.position.set(x,y,z);m.scale.setScalar(size);parent.add(m);GLOW_OBJECTS.push(m);return m;}
+/* procedural micro-detail maps, generated once and shared by every material:
+   a gentle normal map (surface relief) + roughness variation (wear/sheen) */
+function microCanvas(draw){const cv=document.createElement("canvas");cv.width=cv.height=128;
+ draw(cv.getContext("2d"));const tx=new THREE.CanvasTexture(cv);
+ tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=MAX_ANISO;return tx;}
+const microNormal=microCanvas(x=>{x.fillStyle="rgb(128,128,255)";x.fillRect(0,0,128,128);
+ for(let i=0;i<5200;i++){const r=118+Math.random()*22,g=118+Math.random()*22;
+  x.fillStyle=`rgb(${r|0},${g|0},255)`;x.fillRect(Math.random()*128,Math.random()*128,2,2);}});
+microNormal.repeat.set(2,2);
+const microRough=microCanvas(x=>{x.fillStyle="#b8b8b8";x.fillRect(0,0,128,128);
+ for(let i=0;i<4200;i++){const v=140+Math.random()*100;
+  x.fillStyle=`rgb(${v|0},${v|0},${v|0})`;x.fillRect(Math.random()*128,Math.random()*128,3,3);}
+ for(let i=0;i<46;i++){x.strokeStyle="rgba(90,90,90,.35)";x.beginPath(); // faint scuffs
+  const px=Math.random()*128,py=Math.random()*128;x.moveTo(px,py);
+  x.lineTo(px+(Math.random()-.5)*36,py+(Math.random()-.5)*10);x.stroke();}});
+microRough.repeat.set(2,2);
 const matCache={};
 function mat(color){if(!matCache[color])matCache[color]=new THREE.MeshStandardMaterial(
- {color,roughness:.38,metalness:.06});return matCache[color];} // premium toy plastic, lightly shiny
+ {color,roughness:.52,metalness:.06,roughnessMap:microRough,envMapIntensity:.42});
+  return matCache[color];} // premium toy plastic: env sheen + roughness wear, cheap fragment
 const paintCache={};
-function paintMat(color){if(!paintCache[color])paintCache[color]=new THREE.MeshStandardMaterial(
- {color,roughness:.28,metalness:.45});return paintCache[color];} // car/moto paint, Main Street recipe
-const glassMat=new THREE.MeshStandardMaterial({color:0xbfe3ff,roughness:.1,metalness:.5,transparent:true,opacity:.55});
+function paintMat(color){if(!paintCache[color]){paintCache[color]=new THREE.MeshStandardMaterial(
+ {color,roughness:.34,metalness:.5,normalMap:microNormal,normalScale:new THREE.Vector2(.02,.02),
+  roughnessMap:microRough,envMapIntensity:1.05});paintCache[color].envMapIntensity=1.05;}
+ return paintCache[color];} // car paint reflecting the sunset
+const glassMat=new THREE.MeshStandardMaterial({color:0xbfe3ff,roughness:.08,metalness:.55,transparent:true,opacity:.55,envMapIntensity:1.45});
 function box(parent,x,y,z,w,h,d,color,o){o=o||{};const m=new THREE.Mesh(unitBox,o.mat||mat(color));
  m.position.set(x,y,z);m.scale.set(w,h,d);if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;
  m.castShadow=!o.noShadow&&Math.max(w,h,d)>=.45;m.receiveShadow=true;
@@ -425,7 +499,7 @@ function blob(parent,r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,14),
  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.12,depthWrite:false}));
  m.rotation.x=-Math.PI/2;m.position.y=.03;parent.add(m);return m;}
 function canvasTex(w,h,draw){const cv=document.createElement("canvas");cv.width=w;cv.height=h;
- draw(cv.getContext("2d"),w,h);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=8;return tx;}
+ draw(cv.getContext("2d"),w,h);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;tx.anisotropy=MAX_ANISO;tx.generateMipmaps=true;tx.minFilter=THREE.LinearMipmapLinearFilter;return tx;}
 /* Wilson's rigorous Mio palette (ultra-detailed prompt, 30/12/2026) */
 const PAL={yellow:0xffb900,yellowVivid:0xffc800,orange:0xff8500,orangeDark:0xc95a08,
  earPink:0xf47791,nosePink:0xf15b83,lime:0xc9f000,lime2:0xb8e900,black:0x111111,
@@ -437,9 +511,11 @@ const weaveTex=canvasTex(64,64,x=>{x.fillStyle="#f2f2f2";x.fillRect(0,0,64,64);
 weaveTex.wrapS=weaveTex.wrapT=THREE.RepeatWrapping;weaveTex.repeat.set(3,3);
 const fabricCache={};
 function fabricMat(color){if(!fabricCache[color])fabricCache[color]=new THREE.MeshStandardMaterial(
- {color,map:weaveTex,roughness:.74,metalness:.02});return fabricCache[color];} // cloth with real weave
-const rubberMat=new THREE.MeshStandardMaterial({color:0x141416,roughness:.96,metalness:0});
-const metalMat=new THREE.MeshStandardMaterial({color:PAL.metal,roughness:.32,metalness:.72});
+ {color,map:weaveTex,bumpMap:weaveTex,bumpScale:.012,roughness:.78,metalness:.02,envMapIntensity:.14});return fabricCache[color];} // cloth with real weave
+const rubberMat=new THREE.MeshStandardMaterial({color:0x141416,roughness:.94,metalness:0,
+ normalMap:microNormal,normalScale:new THREE.Vector2(.14,.14),roughnessMap:microRough,envMapIntensity:.22});
+const metalMat=new THREE.MeshStandardMaterial({color:PAL.metal,roughness:.3,metalness:.78,
+ normalMap:microNormal,normalScale:new THREE.Vector2(.03,.03),envMapIntensity:1.15});
 function countMeshes(root){let n=root.geometry?1:0;(root.children||[]).forEach(c=>n+=countMeshes(c));return n;}
 
 /* ---------- voxel critters: same symmetry as Mio, only species/outfit changes ---------- */
@@ -617,6 +693,7 @@ function makeMoto(){
  box(g,0,.8,1.2,.44,.34,.04,PAL.yellowVivid);                         // yellow inner frame
  box(g,0,.8,1.23,.36,.27,.04,0xffffff,{mat:new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffd98a,emissiveIntensity:1.9})}); // lit centre
  const beam=new THREE.PointLight(0xffd98a,.9,9);beam.position.set(0,.85,1.7);g.add(beam); // headlight glow
+ addGlow(g,0,.8,1.34,1.5,0xffd98a,.6); // cheap bloom halo on the headlight
  box(g,0,1.22,.72,.1,.5,.1,0x333340);box(g,0,1.45,.72,.95,.09,.09,0x333340);               // handlebar
  box(g,-.5,1.45,.72,.22,.13,.13,PAL.black);box(g,.5,1.45,.72,.22,.13,.13,PAL.black);       // grips
  box(g,-.55,1.62,.72,.2,.26,.06,PAL.black);box(g,.55,1.62,.72,.2,.26,.06,PAL.black);       // mirrors
@@ -715,8 +792,8 @@ let colliders=[],lights3d=[];
 const coins=[],traffic=[],peds=[],chunks={},chunkQueue=[];
 const CHUNK=64,CHUNK_N=Math.ceil(2*WORLD/CHUNK);
 const LIGHT_MATS=[0xff4444,0xffcc33,0x44dd66].map(c=>new THREE.MeshBasicMaterial({color:c}));
-const lampMat=new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb84d,emissiveIntensity:2.2});
-const leafMats={};function leafMat(c){if(!leafMats[c])leafMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.9});return leafMats[c];}
+const lampMat=new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb84d,emissiveIntensity:2.6});
+const leafMats={};function leafMat(c){if(!leafMats[c])leafMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:.92,normalMap:microNormal,normalScale:new THREE.Vector2(.16,.16),envMapIntensity:.16});return leafMats[c];}
 function chunkFor(){return scene;} // named places stay loaded; districts stream below
 const W2C=v=>(v+WORLD)/(2*WORLD)*2048;
 const groundTex=canvasTex(2048,2048,(x)=>{
@@ -748,8 +825,13 @@ const groundTex=canvasTex(2048,2048,(x)=>{
  x.strokeStyle="rgba(18,18,24,.20)";x.lineWidth=5;                      // tyre marks along avenues
  AVENUES.forEach(a=>{[-3.2,3.2].forEach(off=>{x.beginPath();x.moveTo(W2C(a+off),0);x.lineTo(W2C(a+off),2048);x.stroke();});});
 });
+const groundBump=microCanvas(x=>{x.fillStyle="#808080";x.fillRect(0,0,128,128);
+ for(let i=0;i<6000;i++){const v=96+Math.random()*64;x.fillStyle=`rgb(${v|0},${v|0},${v|0})`;
+  x.fillRect(Math.random()*128,Math.random()*128,2,2);}});
+groundBump.repeat.set(170,170);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(2*WORLD,2*WORLD),
- new THREE.MeshStandardMaterial({map:groundTex,roughness:.95}));
+ new THREE.MeshStandardMaterial({map:groundTex,roughness:.86,metalness:.04,
+  bumpMap:groundBump,bumpScale:.05,envMapIntensity:.26})); // asphalt catches a sunset sheen
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 box(scene,0,-.6,0,2*WORLD+180,1,2*WORLD+180,0x9db98a,{noShadow:true}); // apron beyond the streets
 
@@ -778,14 +860,20 @@ const facadeTexes=[0xd98a2b,0xb85a38,0x6f9fc4,0xc97ba0,0x8aa864,0xe6cf9e,0x9a735
 const signTexes=["PIZZA","BAKERY","MARKET","CAFE","TOYS","BOOKS","FLOWERS","MUSIC"].map((word,i)=>
  canvasTex(256,64,(x)=>{x.fillStyle=["#c0392b","#e67e22","#27ae60","#8e44ad","#2980b9","#d35400","#e84393","#16a085"][i];
   x.fillRect(0,0,256,64);x.fillStyle="#fff";x.font="900 38px Courier New";x.textAlign="center";x.fillText(word,128,45);}));
-const signMats=signTexes.map(tx=>new THREE.MeshBasicMaterial({map:tx}));
+const signMats=signTexes.map(tx=>new THREE.MeshStandardMaterial({map:tx,emissive:0xffffff,
+ emissiveMap:tx,emissiveIntensity:.85,roughness:.6})); // neon signs that actually emit
+const windowGlowTex=canvasTex(128,256,x=>{x.fillStyle="#000";x.fillRect(0,0,128,256);
+ for(let r=0;r<8;r++)for(let c=0;c<4;c++)if((r*4+c)%3!==1){ // most windows lit warm
+  x.fillStyle="#ffb85c";x.fillRect(10+c*30,12+r*30,20,20);}
+ x.fillStyle="#ffcf87";x.fillRect(12,230,26,20);x.fillRect(48,230,26,20);x.fillRect(84,230,26,20);});
 function nearObjective(x,z,r){return [HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT].some(p=>Math.hypot(p.x-x,p.z-z)<r);}
 function inAlley(x,z,pad){return ALLEYS.some(a=>x>a.x-pad&&x<a.x+a.w+pad&&z>a.z-pad&&z<a.z+a.d+pad);}
 function onRoad(x,z,pad){return AVENUES.some(a=>Math.abs(x-a)<7+pad)||STREETS.some(s=>Math.abs(z-s)<6+pad);}
 function nearTrainWorks(x,z){return z>TRAIN_Z-16&&z<TRAIN_Z+16&&x>78&&x<292;}
 function building(parent,x,z,w,d,h,rng,key){
  const tex=facadeTexes[Math.floor(rng()*facadeTexes.length)];
- const material=new THREE.MeshStandardMaterial({map:tex,roughness:.85});
+ const material=new THREE.MeshStandardMaterial({map:tex,roughness:.82,
+   emissive:0xffb85c,emissiveMap:windowGlowTex,emissiveIntensity:.38,envMapIntensity:.3});
  const m=new THREE.Mesh(unitBox,material);
  m.position.set(x,h/2,z);m.scale.set(w,h,d);m.castShadow=true;m.receiveShadow=true;parent.add(m);
  parent.userData.materials.push(material);
@@ -823,6 +911,7 @@ function generateChunk(cx,cz){
    const downtown=Math.hypot(x,z)<130;
    building(g,x,z,7+rng()*3.2,6.5+rng()*2.6,9+rng()*rng()*(downtown?44:30),rng,key);
   }
+ const lampGlowPos=[];
  // lamps along avenues (Main Street recipe), only inside this chunk
  AVENUES.forEach(a=>{[-8.2,8.2].forEach(off=>{const x=a+off;if(x<x0||x>=x1)return;
    for(let z=Math.ceil((z0+8)/32)*32+((a/40)%2?16:0);z<z1;z+=32){
@@ -830,7 +919,13 @@ function generateChunk(cx,cz){
      box(g,x,.3,z,.5,.6,.5,0x243f3f);                                  // lamp base
      box(g,x+(off<0?.55:-.55),4.42,z,1.3,.14,.18,0x2f4f4f);            // lamp arm over the street
      box(g,x+(off<0?1.1:-1.1),4.3,z,.6,.34,.6,0x2f4f4f);
-     box(g,x+(off<0?1.1:-1.1),4.08,z,.48,.2,.48,0xfff2b0,{mat:lampMat});}});});
+     box(g,x+(off<0?1.1:-1.1),4.08,z,.48,.2,.48,0xfff2b0,{mat:lampMat});
+     lampGlowPos.push(x+(off<0?1.1:-1.1),4.08,z);}});});
+ if(lampGlowPos.length){const lg=new THREE.BufferGeometry();
+  lg.setAttribute("position",new THREE.Float32BufferAttribute(lampGlowPos,3));
+  const glowPts=new THREE.Points(lg,new THREE.PointsMaterial({map:glowTex,color:0xffc978,size:3.4,
+   sizeAttenuation:true,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+  glowPts.frustumCulled=false;g.add(glowPts);GLOW_OBJECTS.push(glowPts);g.userData.glowPts=glowPts;}
  // trees, hydrants and benches
  for(let i=0;i<24;i++){const x=x0+rng()*(x1-x0),z=z0+rng()*(z1-z0);
    if(onRoad(x,z,1)||inAlley(x,z,1)||nearObjective(x,z,8)||nearTrainWorks(x,z))continue;
@@ -863,21 +958,69 @@ function generateChunk(cx,cz){
 function disposeChunk(key){
  const g=chunks[key];if(!g)return;delete chunks[key];scene.remove(g);
  g.traverse(o=>{if(o.geometry&&o.geometry!==unitBox&&o.geometry.dispose)o.geometry.dispose();});
+ if(g.userData.glowPts){const gi=GLOW_OBJECTS.indexOf(g.userData.glowPts);
+  if(gi>=0)GLOW_OBJECTS.splice(gi,1);
+  if(g.userData.glowPts.material.dispose)g.userData.glowPts.material.dispose();}
  (g.userData.materials||[]).forEach(m=>{if(m.dispose)m.dispose();});
  colliders=colliders.filter(c=>c.key!==key);
  lights3d=lights3d.filter(l=>l.key!==key);
 }
+/* ---------- adaptive graphics quality: ULTRA / HIGH / SMOOTH ----------
+   AUTO measures real FPS and steps down before the game stutters, steps up
+   only after sustained headroom. Manual choice is remembered on the device. */
+const QUALITY_TIERS={
+ ultra:{pr:2,shadow:2048,shadowCam:88,fogNear:118,fogFar:312,view:212,glow:true,dust:340,
+  exposure:1.17,vignette:1},
+ high:{pr:1.5,shadow:2048,shadowCam:72,fogNear:100,fogFar:272,view:198,glow:true,dust:260,
+  exposure:1.12,vignette:.85},
+ smooth:{pr:1,shadow:1024,shadowCam:56,fogNear:68,fogFar:202,view:152,glow:false,dust:130,
+  exposure:1.08,vignette:.5}};
+const Q={mode:"auto",tier:"high",fps:60,acc:0,frames:0,upStreak:0,cool:0};
+try{const saved=localStorage.getItem("ccc-quality");
+ if(saved&&["auto","ultra","high","smooth"].includes(saved))Q.mode=saved;}catch(e){}
+if(Q.mode!=="auto")Q.tier=Q.mode;
+else if(Math.min(innerWidth,innerHeight)<520&&(window.devicePixelRatio||1)>2)Q.tier="high";
+function applyQuality(tier){
+ Q.tier=tier;const q=QUALITY_TIERS[tier];if(!q)return;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,q.pr));resize();
+ if(sun.shadow.mapSize.x!==q.shadow){sun.shadow.mapSize.set(q.shadow,q.shadow);
+  if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
+ sun.shadow.camera.left=-q.shadowCam;sun.shadow.camera.right=q.shadowCam;
+ sun.shadow.camera.top=q.shadowCam;sun.shadow.camera.bottom=-q.shadowCam;
+ if(sun.shadow.camera.updateProjectionMatrix)sun.shadow.camera.updateProjectionMatrix();
+ scene.fog.near=q.fogNear;scene.fog.far=q.fogFar;
+ GLOW_OBJECTS.forEach(o=>{o.visible=q.glow;});
+ if(typeof dustGeo!=="undefined"&&dustGeo.setDrawRange)dustGeo.setDrawRange(0,q.dust);
+ renderer.toneMappingExposure=q.exposure; // grade via filmic exposure + vignette (no costly CSS filter)
+ const gr=$("grade");if(gr&&gr.style)gr.style.opacity=q.vignette;
+ const b=$("btnQuality");
+ if(b)b.textContent=t(Q.mode==="auto"?"qAuto":Q.mode==="ultra"?"qUltra":Q.mode==="high"?"qHigh":"qOpt");
+}
+function setQualityMode(mode){Q.mode=mode;Q.upStreak=0;Q.cool=4;
+ try{localStorage.setItem("ccc-quality",mode);}catch(e){}
+ applyQuality(mode==="auto"?Q.tier:mode);}
+function qualityTick(dt){ // called every frame; cheap counters only
+ Q.acc+=dt;Q.frames++;Q.cool=Math.max(0,Q.cool-dt);
+ if(Q.acc<2)return;
+ Q.fps=Q.frames/Q.acc;Q.acc=0;Q.frames=0;
+ if(Q.mode!=="auto"||Q.cool>0)return;
+ const order=["smooth","high","ultra"],i=order.indexOf(Q.tier);
+ if(Q.fps<27&&i>0){applyQuality(order[i-1]);Q.cool=5;Q.upStreak=0;}       // protect fluidity first
+ else if(Q.fps>55&&i<2){if(++Q.upStreak>=3){applyQuality(order[i+1]);Q.cool=8;Q.upStreak=0;}}
+ else Q.upStreak=0;
+}
 function ensureChunks(fx,fz,immediate){
+ const view=QUALITY_TIERS[Q.tier].view;
  const desired=[];
  for(let cx=0;cx<CHUNK_N;cx++)for(let cz=0;cz<CHUNK_N;cz++){
    const ccx=-WORLD+(cx+.5)*CHUNK,ccz=-WORLD+(cz+.5)*CHUNK;
    const d=Math.hypot(ccx-fx,ccz-fz);
-   if(d<198)desired.push({cx,cz,d,key:cx+":"+cz});
+   if(d<view)desired.push({cx,cz,d,key:cx+":"+cz});
  }
  desired.sort((a,b)=>a.d-b.d);
  for(const key of Object.keys(chunks)){
    const ch=chunks[key];
-   if(Math.hypot(ch.userData.cx-fx,ch.userData.cz-fz)>272)disposeChunk(key);
+   if(Math.hypot(ch.userData.cx-fx,ch.userData.cz-fz)>view+74)disposeChunk(key);
  }
  let made=0;
  for(const d of desired){
@@ -887,7 +1030,7 @@ function ensureChunks(fx,fz,immediate){
  }
  if(!immediate){let n=0;
    while(chunkQueue.length&&n<1&&made===0){const q=chunkQueue.shift();
-     if(!chunks[q.key]&&Math.hypot(-WORLD+(q.cx+.5)*CHUNK-fx,-WORLD+(q.cz+.5)*CHUNK-fz)<232){generateChunk(q.cx,q.cz);n++;}}
+     if(!chunks[q.key]&&Math.hypot(-WORLD+(q.cx+.5)*CHUNK-fx,-WORLD+(q.cz+.5)*CHUNK-fz)<view+34){generateChunk(q.cx,q.cz);n++;}}
  }
 }
 (function buildMarkerAndCoins(){
@@ -900,11 +1043,12 @@ function ensureChunks(fx,fz,immediate){
  pillar.position.y=8;mk.add(pillar);
  window.__marker={g:mk,arrow};
  const coinGeo=new THREE.BoxGeometry(.62,.62,.14);
- const coinMat=new THREE.MeshStandardMaterial({color:0xffbe00,roughness:.3,metalness:.3,emissive:0xa87400,emissiveIntensity:.8});
+ const coinMat=new THREE.MeshStandardMaterial({color:0xffbe00,roughness:.24,metalness:.65,
+  emissive:0xa87400,emissiveIntensity:.85,envMapIntensity:1.25});
  function coinLine(x1,z1,x2,z2,n,golden,y1,y2){for(let i=0;i<n;i++){const tt=n===1?0:i/(n-1);
    const x=lerp(x1,x2,tt),z=lerp(z1,z2,tt),y=lerp(y1===undefined?1:y1,y2===undefined?1:y2,tt);
-   const m=new THREE.Mesh(coinGeo,coinMat);
-   m.position.set(x,y,z);m.scale.setScalar(golden?1.35:1);scene.add(m);
+   const m=new THREE.Object3D(); // transform proxy; drawn by ONE InstancedMesh below
+   m.position.set(x,y,z);m.scale.setScalar(golden?1.35:1);
    coins.push({m,x,z,y,taken:false,golden:!!golden,ph:rnd()*6});}}
  // the long Level 1 route, with golden lines in alleys and up the train ramp
  coinLine(-156,160,116,160,18);coinLine(120,152,120,-112,18);coinLine(128,-120,196,-120,6,true);
@@ -915,7 +1059,21 @@ function ensureChunks(fx,fz,immediate){
    else coinLine(a.x+6,a.z+2.5,a.x+a.w-6,a.z+2.5,7,true);});
  coinLine(-276,-240,276,-240,20);coinLine(-240,276,240,276,18);
  coinLine(-280,80,-88,80,13);coinLine(88,-200,280,-200,13);
+ /* GPU instancing: all ~236 coins in a single draw call */
+ const coinMesh=new THREE.InstancedMesh(coinGeo,coinMat,coins.length);
+ coinMesh.frustumCulled=false;if(coinMesh.instanceMatrix.setUsage)coinMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ scene.add(coinMesh);window.__coinMesh=coinMesh;
 })();
+/* sync coin transforms into the instanced buffer (hidden coins scale to 0) */
+const _coinDummy=new THREE.Object3D();
+function syncCoins(){const cm=window.__coinMesh;if(!cm)return;
+ for(let i=0;i<coins.length;i++){const c=coins[i];
+  if(c.taken||c.m.visible===false)_coinDummy.scale.setScalar(0);
+  else _coinDummy.scale.set(c.m.scale.x,c.m.scale.y,c.m.scale.z);
+  _coinDummy.position.set(c.m.position.x,c.m.position.y,c.m.position.z);
+  _coinDummy.rotation.x=c.m.rotation.x;_coinDummy.rotation.y=c.m.rotation.y;_coinDummy.rotation.z=c.m.rotation.z;
+  _coinDummy.updateMatrix();cm.setMatrixAt(i,_coinDummy.matrix);}
+ cm.instanceMatrix.needsUpdate=true;}
 
 /* ---------- living city: traffic + varied critters, no repeats ---------- */
 function nearestRoad(v,list){let best=list[0];for(const r of list)if(Math.abs(r-v)<Math.abs(best-v))best=r;return best;}
@@ -1518,8 +1676,13 @@ function applyLang(){document.documentElement.lang=lang==="en"?"en":"pt-BR";
  $("endTitle").textContent=t("endTitle");$("endNext").textContent=t("endNext");$("btnAgain").textContent=t("again");
  $("btnLang").textContent=lang==="en"?"🇧🇷 PT":"🇺🇸 EN";
  if(G.mode==="ride"||G.mode==="cut")$("objective").textContent=t(OBJ_KEYS[G.objective]);
- if(bubbleCur)$("bubble").textContent=t(bubbleCur.key);updateHUD();}
+ if(bubbleCur)$("bubble").textContent=t(bubbleCur.key);
+ $("btnQuality").textContent=t(Q.mode==="auto"?"qAuto":Q.mode==="ultra"?"qUltra":Q.mode==="high"?"qHigh":"qOpt");
+ $("btnQuality").title=t("qTitle");updateHUD();}
 $("btnLang").addEventListener("click",()=>{lang=lang==="en"?"pt":"en";G.lang=lang;applyLang();});
+$("btnQuality").addEventListener("click",e=>{e.stopPropagation();
+ const order=["auto","ultra","high","smooth"];
+ setQualityMode(order[(order.indexOf(Q.mode)+1)%order.length]);});
 
 /* ---------- simulation ---------- */
 let camYaw=Math.PI/2,lastT=performance.now(),cullT=0,steamT=0,critterVoiceT=2.5,mioVoiceT=5;
@@ -1531,8 +1694,8 @@ for(let i=0;i<DUST_N;i++){dustPos[i*3]=(Math.random()-.5)*70;dustPos[i*3+1]=Math
  dustPos[i*3+2]=(Math.random()-.5)*70;}
 const dustGeo=new THREE.BufferGeometry();
 dustGeo.setAttribute("position",new THREE.Float32BufferAttribute(dustPos,3));
-const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe2b0,size:.07,
- transparent:true,opacity:.32,depthWrite:false}));
+const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xffe2b0,size:.13,map:glowTex,
+ transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending}));
 dust.frustumCulled=false;scene.add(dust);
 let dustEmit=0;
 function updateDust(dt,now){
@@ -1727,7 +1890,7 @@ function step(dt){
        placeTraffic(v,focusX,focusZ);vx=v.axis==="z"?v.lane:v.pos;vz=v.axis==="z"?v.pos:v.lane;}
      v.g.position.set(vx,0,vz);
      v.g.rotation.y=v.axis==="z"?(v.dir>0?0:Math.PI):(v.dir>0?Math.PI/2:-Math.PI/2);
-     v.g.visible=Math.hypot(vx-focusX,vz-focusZ)<178;
+     v.g.visible=Math.hypot(vx-focusX,vz-focusZ)<QUALITY_TIERS[Q.tier].view-16;
      v.hornCd=Math.max(0,(v.hornCd||0)-dt);
      if(G.mode==="ride"&&G.y<2.2){const d=Math.hypot(vx-player.position.x,vz-player.position.z);
        /* a car cutting Mio off honks, and its driver critter complains in its own voice */
@@ -1751,7 +1914,7 @@ function step(dt){
        if(p.voiceCd<=0){p.voiceCd=6+Math.random()*5;
         animalVoice(p.species,.95,clamp((x-player.position.x)/26,-.8,.8));}}  // startled, in its own voice
      p.c.position.x=x;p.c.position.z=z;p.c.position.y=p.baseY+hop;
-     p.c.visible=Math.hypot(x-focusX,z-focusZ)<168;
+     p.c.visible=Math.hypot(x-focusX,z-focusZ)<QUALITY_TIERS[Q.tier].view-26;
      p.c.rotation.y=Math.atan2((p.to[0]-p.from[0])*p.dir,(p.to[1]-p.from[1])*p.dir);
      if(p.c.visible)animateWalk(p.c,now*.008*p.sp+p.ph,.65);}
    /* living-city sounds: the nearest critter makes its own cute noise now and then */
@@ -1779,14 +1942,18 @@ function step(dt){
      l.lamp.material=LIGHT_MATS[Math.abs(ph)%3];});
    ensureChunks(focusX,focusZ,false);                            // districts revive in chunks
    cullT+=dt;if(cullT>.35){cullT=0;
-     for(const c of coins)if(!c.taken)c.m.visible=Math.hypot(c.x-focusX,c.z-focusZ)<165;}
+     for(const c of coins)if(!c.taken)c.m.visible=Math.hypot(c.x-focusX,c.z-focusZ)<QUALITY_TIERS[Q.tier].view-30;}
  }
  if(!G.paused)updateDust(dt,now);
  updateBubble();
 }
 function loop(){requestAnimationFrame(loop);const now=performance.now();
  const dt=clamp((now-lastT)/1000,0,.05);lastT=now;step(dt);
- sun.intensity=camera.position.z>420?.5:1.7; /* interiors: soft cinematic light, no washout */
+ qualityTick(dt);syncCoins();
+ /* living atmosphere: fog breathes very slowly, warmer near the horizon sun */
+ const q=QUALITY_TIERS[Q.tier],breath=Math.sin(now*.00005)*7;
+ scene.fog.near=q.fogNear+breath;scene.fog.far=q.fogFar+breath*1.6;
+ sun.intensity=camera.position.z>420?.5:1.85; /* interiors: soft cinematic light, no washout */
  if(camera.position.z>620)sunFollow(0,HOSPITAL_Z);else if(camera.position.z>420)sunFollow(0,500);else sunFollow(player.position.x,player.position.z);
  sky.position.set(camera.position.x,0,camera.position.z); // sky dome travels with the camera (house is far away)
  renderer.render(scene,camera);}
@@ -1849,9 +2016,15 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
    ["cat","dog","rooster","pig","pigeon","monkey","elephant","rabbit","bear","fox","turtle","raccoon","tiger","baby"].every(sp=>ANIMAL_SOUNDS.includes(sp)));
  ok("rooster in the living city",peds.some(p=>p.species==="rooster")||traffic.some(v=>v.driver&&v.driver.species==="rooster"));
  ok("siren, horn and music synth ready",typeof sirenSet==="function"&&typeof sHorn==="function"&&MUSIC_MELODY.length===32);
+ ok("ultra graphics: adaptive quality tiers",!!QUALITY_TIERS.ultra&&!!QUALITY_TIERS.high&&!!QUALITY_TIERS.smooth&&
+   QUALITY_TIERS.ultra.pr>QUALITY_TIERS.smooth.pr&&!!$("btnQuality"));
+ ok("ultra graphics: coins instanced in one draw",!!window.__coinMesh&&coins.length>200);
+ ok("ultra graphics: PBR env reflections + micro maps",!!scene.environment&&!!microNormal&&!!microRough&&paintMat(0x123456).envMapIntensity>1);
+ ok("ultra graphics: glow bloom + grade overlay",GLOW_OBJECTS.length>0&&!!$("grade"));
  return R;}
-window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,mioVoice,ANIMAL_SOUNDS,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME};
-addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();
+window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,mioVoice,ANIMAL_SOUNDS,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME,
+ quality:()=>({mode:Q.mode,tier:Q.tier,fps:Math.round(Q.fps)}),setQualityMode,applyQuality,QUALITY_TIERS,GLOW_OBJECTS};
+addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();applyQuality(Q.tier);syncCoins();
 camera.position.set(HOME.x+14,8,HOME.z+14);camera.lookAt(HOME.x,2,HOME.z-4);
 if(/[?&]auto=intro/.test(location.search)){$("titleScreen").style.display="none";startIntro();}
 if(/[?&]auto=ride/.test(location.search)){$("titleScreen").style.display="none";startRide();G.speed=11;}
