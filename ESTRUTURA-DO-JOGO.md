@@ -152,3 +152,16 @@
   se Muse achar alguma parte chata, fala e muda junto.
 - **Não construir nada até Wilson dar o ok/start.** Diário próprio do projeto
   quando nascer, como todos os projetos dele.
+
+## Ajustes pedidos por Wilson em 30/12/2026 às 22:12
+- Mapa/cidade **6 vezes maior em área** (de 250×250 para 612×612), ampla de verdade,
+  com bastante coisa acontecendo e distritos se revivendo por pedaços ao redor do Mio
+  para não pesar no celular.
+- Carro da polícia na entrega: perseguição cômica, Mio se esconde atrás do caminhãozão,
+  troca jaqueta e capacete amarelos por vermelhos e despista.
+- Trem elevado passando: rampa de embarque, carona no teto com moedinhas, saída pela
+  plataforma/rampa para a rua.
+- Jogo continua tudo em cubinhos voxel; **controle redondo** igual ao print do Main Street
+  (joystick circular) e botões ACELERA/TURBO arredondadinhos, coloridos, bonitos, 3D.
+- **Mapinha já na tela**, pequenininho no canto superior esquerdo; clicando abre o GPS
+  grande (pausa, destino e atalhos) e fecha. Celularzinho do Mio continua indicando GPS.

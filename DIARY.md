@@ -46,3 +46,27 @@
 - Fidelidade honesta: Mio ~70% → ~78% da referência (design igual, agora com
   plástico premium, luz profissional e sombra real; continua bloco em código,
   sem a renderização da imagem); cenário ~65% → ~80% do ar do Main Street.
+
+## 30/12/2026 (22:12) — cidade 6×, polícia, trem, controle redondo e mapinha
+
+- Wilson testou, gostou muito e pediu: mapa 6 vezes maior com bastante coisa
+  acontecendo, não esquecer carro da polícia nem trem para pegar carona, jogo todo em
+  cubinhos, controle redondo igual ao print do Main Street com ACELERA/TURBO
+  arredondadinhos coloridos 3D, e mapinha pequenininho já na tela no canto superior
+  esquerdo abrindo o GPS grande ao clicar.
+- Cidade ampliada de 250×250 para **612×612 (6× a área)**, 15 avenidas × 15 ruas,
+  9 becos atalho, rota da fase 1 longa atravessando bairros; distritos gerados em
+  pedaços ao redor do Mio e removidos atrás dele. Trânsito (28 veículos) e bichinhos
+  (32, variados sem repetir) reciclados ao redor dele para a cidade viver sem pesar.
+- Polícia cômica durante a entrega: persegue com luzes piscando, Mio se esconde atrás
+  do caminhãozão marcado no mapa, troca jaqueta/capacete para vermelho e ela fica
+  confusa. Trem elevado com rampa, plataforma, carona no teto com moedinhas e rampa
+  de saída para a rua.
+- Joystick circular no padrão do Main Street; ACELERA/TURBO redondos, coloridos e
+  brilhantes em 3D. Mapinha local no canto superior esquerdo (Mio, destino, trem,
+  polícia/caminhão) abrindo o GPS grande pausado; celularzinho do Mio continua GPS.
+- Fotorrealismo/sombreamento mantidos; inglês primeiro com PT/EN; balõezinhos com
+  cochichinho mantidos. Nenhuma vitrine publicada, só GitHub/link de teste.
+- Testes headless **25/25**; conferência visual em Chromium headless (rua, plataforma
+  do trem, mapa grande). Fidelidade honesta: Mio ~78% da referência voxel dele;
+  cenário ~80% do ar do Main Street, agora numa cidade bem maior. Não é 100%.

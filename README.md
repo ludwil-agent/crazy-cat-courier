@@ -11,17 +11,19 @@ from Mio's helmet to the taxis. English first, with a PT/EN button (🇧🇷 por
 
 - Morning at Mio's little house: baby sleeping in the crib, his wife's photo on the wall,
   a nearly empty fridge — helmet on, thumbs up, out the door.
-- His phone rings: pick up a hot package at the bakery, ride a wide, living voxel New York
-  (taxis, traffic lights, critters on skateboards and bikes — nobody repeats), grab coins,
-  charge the turbo and deliver it to Mrs. Rabbit.
+- His phone rings: pick up a hot package at the bakery, ride a huge, living voxel New York
+  (612×612, taxis, traffic lights, critters on skateboards and bikes — nobody repeats),
+  grab coins, charge the turbo, hide from the comic police behind a truck and swap to a
+  red jacket and helmet, hop on the elevated train roof, and deliver it to Mrs. Rabbit.
 - Get paid on his phone, buy milk at the market stand, ride home and feed the baby…
   then the phone rings again. Level 2 is coming.
-- Square 3D speech bubbles with cute critter chatter (no spoken voice), a GPS map on Mio's
-  phone (tap it: pause, zoom, alleys marked as shortcuts), and a discreet golden arrow.
+- Square 3D speech bubbles with cute critter chatter (no spoken voice), a mini-map in the
+  top-left corner plus a big GPS map on Mio's phone (tap either: pause, zoom, alleys,
+  train and police marked), and a discreet golden arrow.
 
 ## Controls
 
-- **Phone:** joystick (front/back/sides, hold to keep riding) + big GAS button + TURBO button.
+- **Phone:** round joystick (front/back/sides, hold to keep riding) + round glossy GAS and TURBO buttons.
 - **Keyboard:** WASD / arrows, Shift = turbo, M = GPS map.
 - Generous timer, never a fail: late still delivers, just with a smaller tip.
 
@@ -40,5 +42,5 @@ Wilson de Jesus (Ludwil Unity), © 2026.
 ## Run it locally
 
 Open `index.html` in a browser, or serve the folder: `npx serve .`
-Tests: `node tests/headless.mjs` (19 checks: i18n parity, city, coins, turbo, GPS pause,
-full delivery flow, collision, support button).
+Tests: `node tests/headless.mjs` (25 checks: i18n parity, 6× city, chunk streaming,
+coins, turbo, police hide/disguise, train roof, GPS pause, full delivery flow, collision).
