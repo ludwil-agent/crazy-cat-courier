@@ -147,6 +147,36 @@
 - Wilson deu o aval em 30/12/2026 21:19 para construir a primeira tela; depois
   entram a segunda, terceira... até a décima, lapidando fase a fase com ele.
 
+## Nova história — decisão de Wilson e da noiva (30/12/2026 22:43)
+> Substitui a versão "esposa faleceu / conhecer gatinha nova". Wilson e Ludmila
+> discutiram o andamento do jogo e decidiram esta história.
+- A gatinha do Mio está **viva, em coma no hospital**. Ele trabalha muito,
+  pegando bastante entrega na rua, para cuidar do filhinho e pagar o hospital
+  dela, que é caro: custo do dia, remédios, enfermeiros — cada coisa que o
+  médico pedir, ele vai pagando e batendo as metas.
+- De noite: dar mamadeira, cuidar do filhinho e ir visitar a gatinha no hospital.
+- Abertura: ele olhando o quadrinho/fotografia dela, bem bonitinha (gatinha
+  branca de olho azul, bochechinha rosada, lacinho, cílios, batonzinho), falando
+  que ela vai sair dessa, que está com saudade, cuidando do filhinho em casa, e
+  que **até o fim do ano eles têm que casar**. Uma lágrima caindo do olhinho dele.
+  Câmeras bem legais perto do rosto dele, bem emocionante.
+- Qualidade extrema/cinematográfica nessas partes e no jogo todo: textura,
+  vapor, fogo, o que for — mantendo o design voxel (sem pelo realista no
+  personagem, pela regra do prompt dele; capricho em luz, sombra, textura e
+  câmera).
+- Todas as caixinhas de diálogo mudam para essa história. Sempre um probleminha
+  no meio: historinha dele conversando com os personagens; do nada o celular
+  toca chamando ele no hospital, ele vai; sai de lá, toca de novo para pegar
+  serviço e manda bala; daqui a pouco toca porque é hora de dar comida para o
+  filhinho. Ele fica bem doidão mesmo.
+- Cada fase mais difícil, precisando de mais dinheiro para o hospital e para o
+  alimento do filhinho; as corridas ajudam; ele sempre consegue as metas.
+- Fase 10 segue sendo o casamento — agora o casamento prometido para o fim do
+  ano, depois que ela acorda.
+- Polícia: carro de polícia tipo **Cadillac**, com luzes da polícia, e dentro os
+  bichinhos — coelhinho, macaquinho, tigrinho, elefantinho — se movendo e
+  caçando o Mio pelo cenário/mapa. Ele gostou da parte da polícia.
+
 ## Regras combinadas
 - Formato de desenho: Wilson manda a ideia, Muse devolve três alternativas;
   se Muse achar alguma parte chata, fala e muda junto.

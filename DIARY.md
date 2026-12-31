@@ -114,3 +114,40 @@
   detalhes do prompt entraram; continua bloco desenhado em código, sem a
   renderização premium da imagem); cenário ~80% → **~84%** do ar do Main Street
   com muito mais detalhe. Não é 100%; quem decide é Wilson jogando.
+
+## 30/12/2026 (22:43) — nova história: ela está viva, em coma no hospital
+
+- Wilson e Ludmila decidiram juntos o novo rumo, substituindo "esposa faleceu /
+  conhecer gatinha nova": a gatinha do Mio está **viva, em coma no hospital**; ele
+  trabalha muito pegando entregas para cuidar do filhinho e pagar o hospital caro
+  (custo do dia, remédios, enfermeiros — cada meta que o médico pede, ele paga).
+  De noite: mamadeira, cuidar do filhinho e visitar ela no hospital. **Até o fim
+  do ano eles têm que casar** — fase 10 segue sendo o casamento, depois que ela acorda.
+- Wilson deu o ok expresso às 22:43 para refazer tudo e publicar no GitHub; vitrines
+  (AI Lounge, Product Hunt etc.) só depois do ok dele.
+- Abertura emocionante refeita: câmera bem perto do rosto dele olhando o quadrinho
+  dela (gatinha branca, olho azul, bochechinha rosada, lacinho, cílios, batonzinho,
+  camiseta branca e jeans azul na foto), balõezinhos "Você vai sair dessa", "Estou
+  com tanta saudade… cuidando do nosso filhinho", "Até o fim do ano a gente tem que
+  casar", e uma lágrima escorrendo do olhinho dele.
+- Meta do hospital visível na tela (🏥 faltam $X): moedinhas abatem centavos e o
+  pagamento da entrega quita a meta do dia (dia + remédio + enfermeiros); tela final
+  mostra pago/meta. Ele sempre consegue a meta.
+- Todas as caixinhas de diálogo refeitas para a nova história (EN primeiro, PT/EN):
+  padaria, Dona Coelha, banquinha e os probleminhas do celular no meio da entrega —
+  hospital chamando, hora da mamadeira, outro serviço tocando. Ele bem doidão.
+- Cena nova da visita noturna ao hospital: ela dormindo no leito de cobertor rosa,
+  patinha sobre o cobertor, monitor com coraçãozinho brilhando, soro, flores, chá
+  com vapor, janela com lua e estrelas, pôster "BY YEAR'S END 💍", médico urso e
+  enfermeira coelhinha com a boa notícia (conta paga, ela apertou a patinha dele),
+  Mio segurando a patinha dela e renovando a promessa de casamento.
+- Polícia nova do jeito dele: **Cadillac** comprido com rabo de peixe cromado,
+  luzes da polícia e dentro os bichinhos — coelhinho dirigindo, macaquinho,
+  tigrinho e elefantinho — pulando e caçando o Mio pelo mapa. Perseguição cômica,
+  esconderijo atrás do caminhão e troca para vermelho continuam.
+- Qualidade cinematográfica mantida no design voxel: câmera perto do rosto, luz
+  quente/fria, sombras, textura, vapor e poeira; sem pelo realista no personagem.
+- Testes headless **31/31** (4 novos: meta do hospital paga, tripulação Cadillac de
+  quatro, gatinha/médico/enfermeira prontos, diálogos da nova história EN/PT).
+- Fidelidade honesta: Mio ~84% da referência dele; cenário ~84% do ar do Main Street.
+  Não é 100%; quem decide é Wilson jogando. Nenhuma vitrine publicada.
