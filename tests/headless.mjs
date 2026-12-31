@@ -17,6 +17,8 @@ class Fake {
     this.material = Array.isArray(a[1]) ? a[1] : (a[1] || {});
     this.geometry = a[0] && a[0].isGeo ? a[0] : { translate() {} };
     this.visible = true; this.opacity = 1; this.aspect = 1; this.fov = 62;
+    this.repeat = { x: 1, y: 1, set(x, y) { this.x = x; this.y = y; } };
+    this.attributes = { position: { needsUpdate: false } };
     this.shadow = { mapSize: { set() {} }, camera: {}, bias: 0, normalBias: 0 };
     this.target = { position: { x: 0, y: 0, z: 0, set(x, y, z) { this.x = x; this.y = y; this.z = z; } }, updateMatrixWorld() {} };
     return new Proxy(this, {

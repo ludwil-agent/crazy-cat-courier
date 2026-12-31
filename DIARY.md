@@ -70,3 +70,47 @@
 - Testes headless **25/25**; conferência visual em Chromium headless (rua, plataforma
   do trem, mapa grande). Fidelidade honesta: Mio ~78% da referência voxel dele;
   cenário ~80% do ar do Main Street, agora numa cidade bem maior. Não é 100%.
+
+## 30/12/2026 (22:22–22:24) — Mio ultra-detalhado + detalhe no jogo inteiro
+
+- Wilson mandou o prompt de recriação ultra-detalhada do Mio
+  (`PROMPT-MIO-ULTRA-DETALHADO.md`) pedindo muito mais detalhe nele e no projeto
+  inteiro (carros, árvores, prédios), tudo quadriculadinho, mantendo o teor
+  fotorrealista: sombras, textura na roupa, textura de asfalto, luz e poeira.
+  Depois de uma trava de segurança do sistema, ele deu o ok expresso às 22:24
+  para modificar tudo o que pediu.
+- Mio reconstruído na paleta rigorosa dele (#FFB900, #FF8500, #C95A08, #F47791,
+  #F15B83, #C9F000, #111111, #BFC0C5, #F5F5F5, #FFE6A5): cabeça ~40% da altura,
+  duas marcações na testa, listras laterais, olhos quadrados com moldura e
+  brilho, focinho creme amplo, boca aberta com língua e dentinho, três bigodes
+  grossos de cada lado, orelhas triangulares com interior rosa saindo do
+  capacete (esquerda com faixas diagonais), capacete preto em painéis com painel
+  amarelo inclinado na frente, painéis brancos laterais, peça amarela vertical,
+  aba larga e costuras; colete verde-limão com tecido tramado de verdade, duas
+  faixas refletivas, painéis em dois tons e faixa vertical preta; polegar
+  positivo com divisões dos dedos; cauda segmentada listrada articulada.
+- Motinha detalhada: pneus de borracha com banda de rodagem em blocos, cubos
+  metálicos com raios, para-lama amarelo inclinado, farol retangular com moldura
+  preta + moldura amarela + centro aceso com brilho, guidão com manoplas,
+  espelhos com vidro, painel e controle quadrado, escapamento metálico, baú com
+  tampa, faixa preta embaixo e patinha.
+- Jogo inteiro no mesmo nível: carros com pintura brilhante, vidros com
+  montantes, maçanetas, retrovisores, grade, para-choques, placa, pneus com
+  banda de rodagem e cubos metálicos, táxi xadrez, caminhão com nervuras;
+  bichinhos com roupa tramada, gola, barra, punhos, solas e sulcos dos dedos;
+  prédios com cortinas, ar-condicionado de janela, escada de incêndio, cornija,
+  vitrine térrea, caixa d'água nova-iorquina, antenas e degraus; árvores com
+  canteiro, terra, galhos e cubinhos de folha na copa; hidrantes com tampas,
+  bancos com pernas, postes com braço sobre a rua; asfalto com rachaduras,
+  remendos, bueiros, manchas de óleo e marcas de pneu; poeira dourada flutuando
+  na luz baixa e poeira levantada pelas rodas.
+- Leve para celular fraco: texturas de canvas reaproveitadas, distritos em
+  pedaços como antes, poeira num único desenho de pontos. Gameplay, textos e
+  controles intactos; inglês primeiro com PT/EN; nenhuma vitrine publicada.
+- Testes headless **27/27** (2 novos: reconstrução ultra-detalhada do Mio e
+  carros detalhados + poeira). Conferência visual em Chromium headless tamanho
+  celular (corrida e casinha), comparada com a versão anterior.
+- Fidelidade honesta: Mio ~78% → **~84%** da referência dele (paleta, painéis e
+  detalhes do prompt entraram; continua bloco desenhado em código, sem a
+  renderização premium da imagem); cenário ~80% → **~84%** do ar do Main Street
+  com muito mais detalhe. Não é 100%; quem decide é Wilson jogando.
