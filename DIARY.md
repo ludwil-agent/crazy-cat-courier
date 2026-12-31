@@ -173,3 +173,25 @@
 - Feito: três botões iguais (104×30 fechados), detalhe abre dentro do próprio
   quadradinho sem invadir o meio da tela, um aberto por vez. Testes 34/34 e
   conferência visual em tamanho de celular, fechado/aberto/fechando, EN e PT.
+
+## 31/12/2026 (00:19) — áudio alto, sirene, buzinas, vozes de bicho e musiquinha
+
+- Wilson pediu áudio mais alto de cara e um botãozinho de volume meio
+  invisível/discreto: sabe que está ali, clica e sobe/desce. Feito: volume
+  padrão 90% (guardado no aparelho), botão de som semitransparente no topo que
+  abre painel com −, controle deslizante e +; sintetizador mais alto com
+  compressor para não estourar no celular fraco.
+- Carrinho de polícia com sirene durante a perseguição (mais alta conforme
+  aproxima; para quando despista/pausa no mapa).
+- Buzina quando um carro fecha o Mio (e na batidinha), com o motorista
+  reclamando na voz do bichinho dele — cachorrinho latindo inclusive no carro.
+- Cada bicho com seu barulhinho fofo além do balãozinho/cochichinho: gato
+  miando, cachorro latindo, galo cacarejando (galo entrou na cidade, com
+  crista, bico e rabo colorido), coelho, porco, tartaruga, raposa, urso,
+  guaxinim, pombo, macaco, elefante, tigre e filhinho. Bichinhos perto fazem
+  seu som de tempos em tempos e quando pulam para o lado assustados.
+- Mio miando e grunhindo/ronronando toda hora durante a corrida.
+- Musiquinha original bem legalzinha de corrida fofa, sintetizada no próprio
+  jogo (sem música de terceiros), leve para celular fraco.
+- Testes 38/38 e conferência visual em tamanho de celular. Gameplay, história
+  e HUD intactos além do áudio. Nenhuma vitrine nova.

@@ -177,6 +177,36 @@
   bichinhos — coelhinho, macaquinho, tigrinho, elefantinho — se movendo e
   caçando o Mio pelo cenário/mapa. Ele gostou da parte da polícia.
 
+## Os 10 capítulos — títulos e graduação (proposta de 31/12/2026, aguardando aprovação de Wilson)
+> Estratégia: dificuldade crescendo degrau por degrau, ele sempre tira de boa,
+> nenhum capítulo impossível; o pessoal quer jogar até o grande final.
+1. **O Primeiro Leite** (já existe) — uma entrega pertinha, conta do dia paga,
+   leite do filhinho garantido.
+2. **Duas Entregas, Uma Promessa** — duas entregas para fechar a conta do
+   hospital; trem elevado como atalho e primeira perseguição da polícia Cadillac.
+3. **O Remédio Não Pode Esperar** — entrega com hora marcada: o remédio dela
+   chega ao hospital antes do médico passar; rota longa, turbo nas avenidas.
+4. **Noite de Chuva em Nova York** — rua molhada e escorregadia, farol aceso,
+   três entregas, encrenqueiro buzinando atrás.
+5. **O Filhinho Está Crescendo** — roupinha e fralda além do leite e do
+   hospital; bairro novo, becos estreitos, cachorrinho de skate guia dos atalhos.
+6. **A Conta da Semana** — a conta grande da semana vence hoje: quatro
+   entregas, polícia mais esperta, troca de jaqueta duas vezes.
+7. **Ela Apertou Minha Patinha** — o médico diz que ela está reagindo; entrega
+   especial com flores e foto do filhinho para o quarto dela, contra o horário
+   de visita.
+8. **A Motinha Nova** — com o que sobrou, motinha melhorada, mais rápida, turbo
+   mais forte; entregas mais longe, arredores, ponte e porto.
+9. **Ela Abriu os Olhos** — ela acorda; festa na cidade, última conta do
+   hospital para quitar e a aliança para comprar.
+10. **O Casamento** — grande final: chegar na igreja no horário, filhinho de
+    pajem, amigos bichinhos todos lá, gatinha de vestido branco esperando. Até
+    o fim do ano, como ele prometeu.
+- Graduação: 1 entrega → 2 → hora marcada → chuva → mais despesas → conta
+  grande → emoção → motinha melhor → ela acorda → casamento.
+- Wilson pediu em 31/12/2026: guardar a estratégia, fazer o diário do jogo e ir
+  colocando as ideias lá; ele vai aprovando e a gente vai fazendo.
+
 ## Regras combinadas
 - Formato de desenho: Wilson manda a ideia, Muse devolve três alternativas;
   se Muse achar alguma parte chata, fala e muda junto.
@@ -195,3 +225,11 @@
   (joystick circular) e botões ACELERA/TURBO arredondadinhos, coloridos, bonitos, 3D.
 - **Mapinha já na tela**, pequenininho no canto superior esquerdo; clicando abre o GPS
   grande (pausa, destino e atalhos) e fecha. Celularzinho do Mio continua indicando GPS.
+
+## Áudio (pedido de Wilson em 31/12/2026 00:19)
+- Volume alto de cara (padrão 90%), botãozinho de volume meio invisível/discreto
+  que abre controle de subir/descer.
+- Polícia com sirene na perseguição; buzina quando carro fecha o Mio; cada
+  bichinho com seu barulhinho fofo (cachorro latindo, galo cacarejando etc.)
+  além do balãozinho/cochichinho; Mio miando e grunhindo toda hora.
+- Musiquinha original sintetizada no jogo, sem música protegida de terceiros.

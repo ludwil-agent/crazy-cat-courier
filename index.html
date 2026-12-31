@@ -56,6 +56,12 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 #payPhone{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);z-index:46;width:210px;background:#222;border-radius:22px;padding:14px 12px;color:#fff;text-align:center;display:none;box-shadow:6px 6px 0 rgba(0,0,0,.4);transition:transform .25s}
 #payPhone .amt{font-size:34px;font-weight:900;color:#7CFC00}
 #payPhone .lbl{font-size:13px;opacity:.85}
+#btnSound{opacity:.55;padding:5px 8px;font-size:13px;background:rgba(255,248,230,.72)}
+#btnSound:hover,#btnSound:focus-visible{opacity:.95}
+#volPanel{position:fixed;top:56px;right:8px;z-index:60;display:none;align-items:center;gap:6px;background:rgba(34,34,34,.78);color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 10px;font-weight:900;font-size:12px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#volPanel.open{display:flex}
+#volPanel button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+#volRange{width:104px;accent-color:#8ee63a;cursor:pointer}
 #fade{position:fixed;inset:0;background:#000;z-index:50;opacity:0;pointer-events:none;transition:opacity .45s}
 #tapNext{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:27;display:none}
 @media(max-width:640px){#logo{font-size:13px}#logo small{display:none}#objective{font-size:12px;top:62px;left:calc(50% + 58px);max-width:calc(100vw - 142px);padding:6px 9px}.chip{font-size:13px}#btnPhone{bottom:238px}#miniMap{width:108px;height:108px;top:60px}#hud{top:176px}#supportBtn{font-size:11px;padding:5px 7px;white-space:nowrap}}
@@ -67,8 +73,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
   <div id="logo">🐱 CRAZY CAT COURIER<small id="logoSub">Mio's first delivery · New York</small></div>
   <div class="sp"></div>
   <button class="pill" id="btnLang">🇧🇷 PT</button>
-  <button class="pill" id="btnSound">🔊</button>
+  <button class="pill" id="btnSound" aria-label="Volume" aria-expanded="false" title="Volume">🔊</button>
   <a class="pill" id="supportBtn" href="https://ko-fi.com/ludwilunity" target="_blank" rel="noopener" style="text-decoration:none;color:#222">💚 <span id="supportTxt">Support the creator</span></a>
+</div>
+<div id="volPanel" aria-label="Volume">
+  <span id="volTxt">Volume</span>
+  <button type="button" id="volDown" aria-label="Volume down">−</button>
+  <input type="range" id="volRange" min="0" max="100" step="1" value="90" aria-label="Volume">
+  <button type="button" id="volUp" aria-label="Volume up">+</button>
 </div>
 <button id="miniMap" style="display:none" aria-label="Open GPS map"><canvas id="miniMapCanvas" width="252" height="252"></canvas><span id="miniMapLabel">📱 GPS</span></button>
 <div id="hud" style="display:none">
@@ -180,25 +192,106 @@ pt:{logoSub:"Primeira entrega do Mio · Nova York",support:"Apoiar o criador",ga
 };
 const t=k=>L[lang][k]||k;
 
-/* ---------- audio: tiny synth, chatter per critter, no spoken voice ---------- */
-let AC=null,muted=false,engineOsc=null,engineGain=null;
-function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
-function tone(f,d,type,v,slide){if(muted||!audio())return;const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
- if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),AC.currentTime+d);
- g.gain.setValueAtTime(v||.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
- o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}
-const PITCH={cat:880,dog:420,rabbit:990,pig:300,turtle:220,fox:620,bear:180,raccoon:540,pigeon:700,baby:1200,monkey:760,elephant:150,tiger:360};
-function chatter(sp){const base=PITCH[sp]||600;const n=3+Math.floor(Math.random()*3);
- for(let i=0;i<n;i++)setTimeout(()=>tone(base*(0.9+Math.random()*0.35),.09,"triangle",.07,base*1.25),i*95);}
-function sCoin(){tone(1320,.12,"square",.05,1760);}
-function sRing(){[0,260,520].forEach(d=>setTimeout(()=>{tone(1568,.18,"sine",.09);setTimeout(()=>tone(1175,.18,"sine",.09),140);},d));}
-function sWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.28,"triangle",.12),i*130));}
+/* ---------- audio: loud-by-default synth — music, siren, horns, cute animal voices ----------
+   Everything is generated in-game (WebAudio); no third-party music. Wilson 31/12/2026:
+   volume high from the start, discreet volume button, police siren, horns when a car
+   cuts Mio off, each critter with its own cute sound, Mio meowing/grumbling often. */
+const DEFAULT_VOLUME=.9;                       // loud from the start, as Wilson asked
+let volume=DEFAULT_VOLUME;
+try{const sv=parseFloat(localStorage.getItem("ccc-volume"));if(isFinite(sv))volume=clamp(sv,0,1);}catch(e){}
+let AC=null,masterGain=null,muted=volume<=0,engineOsc=null,engineGain=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
+   masterGain=AC.createGain();masterGain.gain.value=volume;
+   const comp=AC.createDynamicsCompressor();   // loud without clipping on weak phones
+   comp.threshold.value=-14;comp.ratio.value=6;
+   masterGain.connect(comp).connect(AC.destination);}catch(e){AC=null;}}
+ if(AC&&AC.state==="suspended")AC.resume();
+ if(AC)musicStart();
+ return AC;}
+function setVolume(v){volume=clamp(v,0,1);muted=volume<=0;
+ try{localStorage.setItem("ccc-volume",String(volume));}catch(e){}
+ if(masterGain&&AC)masterGain.gain.setTargetAtTime(volume,AC.currentTime,.03);
+ const r=$("volRange");if(r)r.value=Math.round(volume*100);
+ const b=$("btnSound");if(b)b.textContent=volume<=0?"🔇":(volume<.45?"🔉":"🔊");}
+function tone(f,d,type,v,slide,delay){if(muted||!audio())return;const t0=AC.currentTime+(delay||0);
+ const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),t0+d);
+ g.gain.setValueAtTime(Math.min(.3,(v||.12)*1.7),t0);   // louder synth, master + compressor on top
+ g.gain.exponentialRampToValueAtTime(.001,t0+d);
+ o.connect(g).connect(masterGain);o.start(t0);o.stop(t0+d+.02);}
+function noiseBurst(d,v,freq,delay){if(muted||!audio())return;const t0=AC.currentTime+(delay||0);
+ const len=Math.max(1,Math.floor(AC.sampleRate*d)),buf=AC.createBuffer(1,len,AC.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+ const src=AC.createBufferSource();src.buffer=buf;
+ const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;f.Q.value=.8;
+ const g=AC.createGain();g.gain.setValueAtTime(Math.min(.3,(v||.1)*1.6),t0);
+ g.gain.exponentialRampToValueAtTime(.001,t0+d);
+ src.connect(f).connect(g).connect(masterGain);src.start(t0);}
+/* each critter's own cute sound (in addition to the bubble + soft chatter) */
+function animalVoice(sp,vol){const v=vol===undefined?1:clamp(vol,0,1);if(v<=.02)return;
+ switch(sp){
+  case "dog": [0,.16].forEach(d=>{tone(300,.11,"square",.13*v,120,d);noiseBurst(.08,.08*v,700,d);});break;      // woof woof
+  case "cat": tone(720,.34,"triangle",.13*v,520);tone(720,.2,"sawtooth",.035*v,980);tone(980,.22,"triangle",.1*v,540,.12);break; // meow
+  case "baby": tone(1150,.22,"triangle",.1*v,820);tone(1250,.18,"triangle",.08*v,900,.2);break;               // tiny mew
+  case "tiger": tone(330,.3,"sawtooth",.09*v,210);tone(660,.22,"triangle",.07*v,440,.05);break;                // cute growl-meow
+  case "rooster": [660,880,1180,940].forEach((f,i)=>tone(f,.16,"square",.075*v,f*1.18,i*.13));noiseBurst(.3,.04*v,1800);break; // cock-a-doodle
+  case "rabbit": tone(1250,.12,"sine",.09*v,1650);tone(1350,.1,"sine",.07*v,1700,.14);break;                   // squeak
+  case "pig": [0,.18].forEach(d=>tone(210,.13,"square",.11*v,120,d));break;                                     // oink oink
+  case "turtle": tone(240,.35,"sine",.08*v,190);break;                                                          // slow soft hum
+  case "fox": tone(920,.16,"triangle",.1*v,520);tone(980,.13,"triangle",.08*v,560,.17);break;                   // yip yip
+  case "bear": tone(115,.42,"sawtooth",.12*v,82);noiseBurst(.3,.05*v,300);break;                                // gentle growl
+  case "raccoon": for(let i=0;i<4;i++)tone(760+((i%2)*180),.07,"triangle",.08*v,980,i*.085);break;              // chitter
+  case "pigeon": [0,.24].forEach(d=>tone(540,.2,"sine",.1*v,430,d));break;                                       // coo coo
+  case "monkey": [980,820,680,840].forEach((f,i)=>tone(f,.1,"triangle",.09*v,f*.78,i*.1));break;                // ook ook
+  case "elephant": tone(196,.5,"sawtooth",.1*v,392);tone(392,.34,"triangle",.07*v,300,.16);break;              // little trumpet
+  default: tone(640,.16,"triangle",.09*v,860);
+ }}
+function mioGrumble(){for(let i=0;i<5;i++)tone(92,.09,"triangle",.1,78,i*.11);}  // happy purr-grumble
+const PITCH={cat:880,dog:420,rabbit:990,pig:300,turtle:220,fox:620,bear:180,raccoon:540,pigeon:700,baby:1200,monkey:760,elephant:150,tiger:360,rooster:900};
+function chatter(sp){animalVoice(sp,.85);const base=PITCH[sp]||600;const n=3+Math.floor(Math.random()*3);
+ for(let i=0;i<n;i++)setTimeout(()=>tone(base*(0.9+Math.random()*0.35),.09,"triangle",.045,base*1.25),260+i*95);}
+function sCoin(){tone(1320,.12,"square",.06,1760);}
+function sRing(){[0,260,520].forEach(d=>setTimeout(()=>{tone(1568,.18,"sine",.11);setTimeout(()=>tone(1175,.18,"sine",.11),140);},d));}
+function sWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.28,"triangle",.14),i*130));}
+function sHorn(vol){const v=vol===undefined?1:clamp(vol,0,1);            // cute two-tone car horn
+ tone(392,.28,"square",.11*v);tone(494,.28,"square",.09*v);tone(392,.16,"square",.1*v,null,.34);tone(494,.16,"square",.08*v,null,.34);}
+/* police siren: two-tone wail while chasing, volume follows distance */
+let sirenOsc=null,sirenGain=null,sirenLfo=null;
+function sirenSet(on,vol){if(!on){if(sirenGain&&AC)sirenGain.gain.setTargetAtTime(0,AC.currentTime,.08);return;}
+ if(muted||!audio())return;
+ if(!sirenOsc){sirenOsc=AC.createOscillator();sirenOsc.type="triangle";sirenOsc.frequency.value=820;
+  sirenLfo=AC.createOscillator();sirenLfo.type="square";sirenLfo.frequency.value=2.6;
+  const lg=AC.createGain();lg.gain.value=190;sirenLfo.connect(lg).connect(sirenOsc.frequency);
+  sirenGain=AC.createGain();sirenGain.gain.value=0;
+  sirenOsc.connect(sirenGain).connect(masterGain);sirenOsc.start();sirenLfo.start();}
+ sirenGain.gain.setTargetAtTime(clamp(vol===undefined?.12:vol,0,.17),AC.currentTime,.09);}
+/* original cute ride tune, synthesized in-game (no third-party music):
+   bouncy C–Am–F–G loop, pluck melody + bass + soft hats, light on weak phones */
+let musicOn=false,musicStep=0,musicNextT=0,musicTimer=null;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const MUSIC_CHORDS=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]];
+const MUSIC_MELODY=[72,0,76,79,76,0,74,72,69,0,72,76,74,0,71,69,
+                    65,0,69,72,69,0,67,65,67,0,71,74,79,0,76,74];
+function musicNote(midi,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.value=mf(midi);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(masterGain);o.start(t);o.stop(t+d+.02);}
+function musicTick(){if(!AC)return;const spb=60/132/2;                     // 8th notes at 132bpm
+ while(musicNextT<AC.currentTime+.28){const s=musicStep%32,bar=Math.floor(s/8),ch=MUSIC_CHORDS[bar],t=musicNextT;
+  if(!muted){const mel=MUSIC_MELODY[s];if(mel)musicNote(mel,t,.24,"triangle",.085);
+   if(s%8===0||s%8===4)musicNote(ch[0]-12,t,.34,"sine",.13);            // bass
+   if(s%8===2||s%8===6)ch.forEach(n=>musicNote(n+12,t,.2,"triangle",.032)); // chord plucks
+   if(s%2===1)noiseBurst(.03,.018,6500,Math.max(0,t-AC.currentTime));} // soft hat
+  musicStep++;musicNextT+=spb;}}
+function musicStart(){if(musicOn||!AC)return;musicOn=true;musicNextT=AC.currentTime+.06;
+ musicTimer=setInterval(musicTick,120);musicTick();}
+addEventListener("pointerdown",()=>{audio();},{passive:true});          // first tap unlocks audio + music
 function engineStart(){if(!audio()||engineOsc)return;engineOsc=AC.createOscillator();engineGain=AC.createGain();
  engineOsc.type="sawtooth";engineOsc.frequency.value=55;engineGain.gain.value=0;
  const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=420;
- engineOsc.connect(f).connect(engineGain).connect(AC.destination);engineOsc.start();}
+ engineOsc.connect(f).connect(engineGain).connect(masterGain);engineOsc.start();}
 function engineSet(speed,turbo){if(!engineOsc)return;engineOsc.frequency.value=55+Math.abs(speed)*7+(turbo?40:0);
- engineGain.gain.value=muted?0:clamp(Math.abs(speed)/16,0,1)*.045;}
+ engineGain.gain.value=muted?0:clamp(Math.abs(speed)/16,0,1)*.085;}
 
 /* ---------- three setup ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$("c"),antialias:true});
@@ -331,6 +424,12 @@ function makeCritter(o){
    box(head,-.2,-.42,.5,.07,.22,.05,0xffffff);box(head,.2,-.42,.5,.07,.22,.05,0xffffff);
  }else if(sp==="pigeon"){
    box(head,0,-.12,.52,.14,.12,.2,0xf5a623);
+ }else if(sp==="rooster"){
+   [-.16,0,.16].forEach(x=>box(head,x,.56,0,.15,.3,.12,0xee3333));      // comb
+   box(head,0,-.1,.54,.18,.14,.24,0xf5a623);                            // beak
+   box(head,0,-.36,.48,.16,.24,.08,0xee3333);                           // wattle
+   const rt=new THREE.Group();rt.position.set(0,.78,-.34);g.add(rt);    // proud tail feathers
+   [-.22,0,.22].forEach((x,i)=>box(rt,x,.22,-.08,.14,.55,.1,[0x27ae60,0x2980b9,0xe84393][i],{rz:x*.9}));
  }
  if(o.glasses){box(head,0,.12,.47,.72,.3,.03,0x222222,{mat:new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:.35})});}
  if(o.hat==="cap"){box(head,0,.48,0,.96,.22,.9,o.hatColor||0xee3333);box(head,0,.4,.55,.7,.08,.4,o.hatColor||0xee3333);}
@@ -762,7 +861,7 @@ function addTraffic(){
   {sp:8,col:0x1abc9c,driver:{species:"rabbit",fur:0xd5c6e8,cloth:0x9b59b6}},
   {sp:9,col:0xe67e22,driver:{species:"cat",fur:0xffffff,cloth:0x3a7bd5,hat:"cap",hatColor:0x3a7bd5}},
  ];
- const species=["cat","dog","rabbit","fox","raccoon","pig","pigeon","turtle","bear"];
+ const species=["cat","dog","rabbit","fox","raccoon","pig","pigeon","turtle","bear","rooster"];
  const furs=[0xffffff,0xf2e3c6,0x9aa0a6,0x333340,0xe8c98a,0xffb6c1,0xa8b8c8,0x8a5a44,0xd5c6e8];
  const cloths=[0xee3333,0x2980b9,0x27ae60,0xf5b301,0xe84393,0x16a085,0x8e44ad,0xf39c12,0x34495e];
  const hats=["cap","capBack","bow","top",null,"cap","bow",null,"capBack"];
@@ -804,7 +903,7 @@ function addPeds(){
   {o:{species:"pig",fur:0xff9fb0,cloth:0xf5b301},from:[-248,80],to:[-248,128],sp:1.9},
   {o:{species:"pigeon",fur:0xc8d8e8,cloth:0xc0392b,hat:"bow"},from:[168,-231],to:[216,-231],sp:2.8},
  ];
- const species=["dog","cat","rabbit","raccoon","fox","pig","pigeon","turtle","bear"];
+ const species=["dog","cat","rooster","rabbit","raccoon","fox","pig","pigeon","turtle","bear"];
  const furs=[0xe8c98a,0xffffff,0xd5c6e8,0x6b7a8d,0xe67e22,0xff9fb0,0xc8d8e8,0x7fbf5a,0x5a4632];
  const cloths=[0x27ae60,0xe84393,0x2980b9,0xf39c12,0x16a085,0x8e44ad,0xee3333,0xf5b301,0x34495e];
  const hats=["capBack","bow","cap",null,"top","chef","bow","cap",null];
@@ -1268,7 +1367,18 @@ gas.addEventListener("pointerdown",e=>{e.preventDefault();gasHeld=true;});
 function tryTurbo(){if(G.mode!=="ride"||G.turbo<25||G.turboOn>0)return;
  G.turboOn=2.6;tone(300,.5,"sawtooth",.08,900);hint("hintTurbo");}
 $("btnTurbo").addEventListener("click",tryTurbo);
-$("btnSound").addEventListener("click",()=>{muted=!muted;$("btnSound").textContent=muted?"🔇":"🔊";});
+/* discreet volume button: semi-transparent, click opens the slider (starts loud) */
+setVolume(volume);
+$("btnSound").addEventListener("click",e=>{e.stopPropagation();audio();
+ const p=$("volPanel"),open=!p.classList.contains("open");
+ p.classList.toggle("open",open);$("btnSound").setAttribute("aria-expanded",String(open));});
+$("volPanel").addEventListener("click",e=>e.stopPropagation());
+$("volRange").addEventListener("input",e=>{audio();setVolume((+e.target.value)/100);});
+$("volDown").addEventListener("click",()=>{audio();setVolume(volume-.1);});
+$("volUp").addEventListener("click",()=>{audio();setVolume(volume+.1);animalVoice("cat",.7);});
+addEventListener("pointerdown",e=>{const p=$("volPanel");
+ if(p.classList.contains("open")&&!p.contains(e.target)&&e.target!==$("btnSound")){
+  p.classList.remove("open");$("btnSound").setAttribute("aria-expanded","false");}});
 
 /* ---------- GPS: mini-map top-left + big map on Mio's phone ---------- */
 function drawMapCanvas(cv,mini){
@@ -1306,7 +1416,7 @@ function drawMapCanvas(cv,mini){
 function drawMap(){drawMapCanvas($("mapCanvas"),false);}
 function drawMiniMap(){drawMapCanvas($("miniMapCanvas"),true);}
 function toggleMap(force){const open=force!==undefined?force:!G.mapOpen;
- if(open&&G.mode!=="ride")return;G.mapOpen=open;G.paused=open;
+ if(open&&G.mode!=="ride")return;G.mapOpen=open;G.paused=open;if(open)sirenSet(false);
  $("mapWrap").style.display=open?"flex":"none";if(open)drawMap();}
 $("btnPhone").addEventListener("click",()=>toggleMap(true));
 $("miniMap").addEventListener("click",()=>toggleMap(true));
@@ -1327,7 +1437,7 @@ function applyLang(){document.documentElement.lang=lang==="en"?"en":"pt-BR";
 $("btnLang").addEventListener("click",()=>{lang=lang==="en"?"pt":"en";G.lang=lang;applyLang();});
 
 /* ---------- simulation ---------- */
-let camYaw=Math.PI/2,lastT=performance.now(),cullT=0,steamT=0;
+let camYaw=Math.PI/2,lastT=performance.now(),cullT=0,steamT=0,critterVoiceT=2.5,mioVoiceT=5;
 const steam=[];for(let i=0;i<10;i++){const s=box(scene,0,-10,0,.3,.3,.3,0xffffff,
  {mat:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55})});steam.push(s);}
 /* dust: golden motes drifting in the low sun + puffs kicked up by the wheels */
@@ -1374,14 +1484,14 @@ function updateTrain(dt){
  trainCoins.forEach(c=>{if(!c.taken)c.m.rotation.y+=dt*3.6;});
 }
 function updatePolice(dt,now){
- if(!police.active)return;
+ if(!police.active){sirenSet(false);return;}
  const lights=policeCar.userData.policeLights;
  if(lights){const on=Math.floor(now/180)%2===0;
    if(lights[0].material.color&&lights[0].material.color.setHex)lights[0].material.color.setHex(on?0xff2222:0x661111);
    if(lights[1].material.color&&lights[1].material.color.setHex)lights[1].material.color.setHex(on?0x2244ff:0x111166);
    lights[0].scale.setScalar(on?1.25:.9);lights[1].scale.setScalar(on?.9:1.25);}
  police.catchCd=Math.max(0,police.catchCd-dt);
- if(police.state==="confused"){
+ if(police.state==="confused"){sirenSet(false);
    police.leaveT+=dt;police.heading+=dt*.75;
    police.speed=lerp(police.speed,9,dt*1.5);
    police.x+=Math.sin(police.heading)*police.speed*dt;
@@ -1390,6 +1500,7 @@ function updatePolice(dt,now){
  }else if(G.mode==="ride"){
    const dx=player.position.x-police.x,dz=player.position.z-police.z;
    const dist=Math.hypot(dx,dz);
+   sirenSet(true,clamp(.17-dist*.0016,.045,.17));   // siren wails through the chase, nearer = louder
    if(dist>125){police.x=clamp(player.position.x-Math.sin(G.heading)*42,-WORLD+4,WORLD-4);
      police.z=clamp(player.position.z-Math.cos(G.heading)*42,-WORLD+4,WORLD-4);police.heading=G.heading;}
    let want=Math.atan2(dx,dz),dy=want-police.heading;
@@ -1532,8 +1643,15 @@ function step(dt){
      v.g.position.set(vx,0,vz);
      v.g.rotation.y=v.axis==="z"?(v.dir>0?0:Math.PI):(v.dir>0?Math.PI/2:-Math.PI/2);
      v.g.visible=Math.hypot(vx-focusX,vz-focusZ)<178;
+     v.hornCd=Math.max(0,(v.hornCd||0)-dt);
      if(G.mode==="ride"&&G.y<2.2){const d=Math.hypot(vx-player.position.x,vz-player.position.z);
-       if(d<3.1){G.speed*=.45;tone(140,.15,"square",.06,90);
+       /* a car cutting Mio off honks, and its driver critter complains in its own voice */
+       const ahead=(vx-player.position.x)*Math.sin(G.heading)+(vz-player.position.z)*Math.cos(G.heading);
+       if(d<8.5&&d>=3.1&&ahead>1.5&&Math.abs(G.speed)>4&&v.hornCd<=0){
+         v.hornCd=5+Math.random()*4;sHorn(clamp(1.15-d*.09,.35,1));
+         if(v.driver)animalVoice(v.driver.species,clamp(1.05-d*.1,.25,.9));}
+       if(d<3.1){G.speed*=.45;tone(140,.15,"square",.09,90);
+         if(v.hornCd<=0){v.hornCd=4;sHorn(1);if(v.driver)animalVoice(v.driver.species,.95);}
          player.position.x+=(player.position.x-vx)*.12;
          player.position.z+=(player.position.z-vz)*.12;}}}
    for(const p of peds){
@@ -1542,13 +1660,31 @@ function step(dt){
      p.t+=p.dir*p.sp*dt/Math.max(1,Math.hypot(p.to[0]-p.from[0],p.to[1]-p.from[1]));
      if(p.t>1){p.t=1;p.dir=-1;}if(p.t<0){p.t=0;p.dir=1;}
      const x=lerp(p.from[0],p.to[0],p.t),z=lerp(p.from[1],p.to[1],p.t);
-     let hop=0;
-     if(G.mode==="ride"&&G.y<2&&Math.hypot(x-player.position.x,z-player.position.z)<3.4&&Math.abs(G.speed)>3)
+     let hop=0;p.voiceCd=Math.max(0,(p.voiceCd||0)-dt);
+     if(G.mode==="ride"&&G.y<2&&Math.hypot(x-player.position.x,z-player.position.z)<3.4&&Math.abs(G.speed)>3){
        hop=Math.abs(Math.sin(now*.02))*.7;                     // critters hop aside, nobody gets hurt
+       if(p.voiceCd<=0){p.voiceCd=6+Math.random()*5;animalVoice(p.species,.95);}}  // startled cute sound
      p.c.position.x=x;p.c.position.z=z;p.c.position.y=p.baseY+hop;
      p.c.visible=Math.hypot(x-focusX,z-focusZ)<168;
      p.c.rotation.y=Math.atan2((p.to[0]-p.from[0])*p.dir,(p.to[1]-p.from[1])*p.dir);
      if(p.c.visible)animateWalk(p.c,now*.008*p.sp+p.ph,.65);}
+   /* living-city sounds: the nearest critter makes its own cute noise now and then */
+   critterVoiceT-=dt;
+   if(critterVoiceT<=0&&(G.mode==="ride"||G.mode==="cut")){critterVoiceT=2.4+Math.random()*2.6;
+     let best=null,bd=46;
+     for(const p of peds){if(!p.c.visible)continue;
+       const d=Math.hypot(p.c.position.x-focusX,p.c.position.z-focusZ);
+       if(d<bd&&(p.voiceCd||0)<=0){bd=d;best=p;}}
+     if(best){best.voiceCd=7;animalVoice(best.species,clamp(1.05-bd*.02,.3,.95));}
+     else{let bv=null;bd=42;
+       for(const v of traffic){if(!v.g.visible||!v.driver)continue;
+         const d=Math.hypot(v.g.position.x-focusX,v.g.position.z-focusZ);
+         if(d<bd){bd=d;bv=v;}}
+       if(bv)animalVoice(bv.driver.species,clamp(1-bd*.02,.3,.9));}}
+   /* Mio himself: meowing and grumbling happily all through the ride */
+   if(G.mode==="ride"){mioVoiceT-=dt;
+     if(mioVoiceT<=0){mioVoiceT=6+Math.random()*6;
+       if(Math.random()<.55)animalVoice("cat",.9);else mioGrumble();}}
    baker.position.y=Math.abs(Math.sin(now*.004))*.12;
    bunnyMom.userData.armR.rotation.x=Math.sin(now*.006)*.8-2.4;   // waving
    lights3d.forEach(l=>{const ph=Math.floor(now/2600+l.phase)%3;
@@ -1619,8 +1755,12 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  ok("support button present",$("supportBtn").href.includes("ko-fi.com/ludwilunity"));
  ok("ultra-detailed Mio rebuild",mio.userData.detailCount>85&&moto.userData.detailCount>55);
  ok("detailed cars and dust in the light",traffic[0].g.userData.detailCount>60&&!!dust&&DUST_N>=300);
+ ok("volume starts loud with discreet control",DEFAULT_VOLUME>=.85&&!!$("volPanel")&&!!$("volRange")&&+$("volRange").value===Math.round(volume*100));
+ ok("animal voices for every critter",["cat","dog","rooster","rabbit","pig","turtle","fox","bear","raccoon","pigeon","monkey","elephant","tiger","baby"].every(sp=>sp in PITCH||sp==="baby"));
+ ok("rooster in the living city",peds.some(p=>p.species==="rooster")||traffic.some(v=>v.driver&&v.driver.species==="rooster"));
+ ok("siren, horn and music synth ready",typeof sirenSet==="function"&&typeof sHorn==="function"&&MUSIC_MELODY.length===32);
  return R;}
-window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear};
+window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME};
 addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();
 camera.position.set(HOME.x+14,8,HOME.z+14);camera.lookAt(HOME.x,2,HOME.z-4);
 if(/[?&]auto=intro/.test(location.search)){$("titleScreen").style.display="none";startIntro();}
