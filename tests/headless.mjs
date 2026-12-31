@@ -50,6 +50,7 @@ function makeEl(tag = "div", id = "") {
     classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
       toggle(c, f) { f ? this._s.add(c) : this._s.delete(c); }, contains(c) { return this._s.has(c); } },
     addEventListener() {}, appendChild(c) { this.children.push(c); return c; },
+    setAttribute(k, v) { (this.attrs ||= {})[k] = v; }, getAttribute(k) { return this.attrs?.[k]; },
     querySelector() { return makeEl("span"); }, querySelectorAll() { return []; },
     getContext: () => ctx2d(), toDataURL: () => "data:image/png;base64,",
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 118, height: 118 }),

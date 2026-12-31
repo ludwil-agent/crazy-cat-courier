@@ -161,3 +161,15 @@
   chip do hospital compacto (largura máxima curta, fonte menor, texto quebrando
   em linhas dentro do quadradinho), valendo para a meta e para a conta paga,
   em EN e PT. Gameplay, história e textos intactos.
+
+## 30/12/2026 (23:52) — quadradinhos clicáveis do HUD
+
+- Wilson mandou print: a faixa do hospital ficou menor, mas ainda atravessava
+  para o meio da tela. Pedido: moedas, dinheiro e hospital como três
+  quadradinhos do mesmo tamanho, um em cima do outro no canto esquerdo, só com
+  nome curto/ícone (hospital só "🏥 Hospital"); clicando abre o detalhe
+  (conta do hospital, moedas pegas, dinheiro ganho), clicando de novo ou fora
+  fecha. EN primeiro, PT/EN.
+- Feito: três botões iguais (104×30 fechados), detalhe abre dentro do próprio
+  quadradinho sem invadir o meio da tela, um aberto por vez. Testes 34/34 e
+  conferência visual em tamanho de celular, fechado/aberto/fechando, EN e PT.

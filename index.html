@@ -21,7 +21,10 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 .sp{flex:1}
 #hud{position:fixed;top:202px;left:8px;z-index:25;display:flex;flex-direction:column;gap:6px}
 .chip{background:rgba(255,248,230,.95);border:3px solid #222;border-radius:10px;padding:5px 10px;font-weight:900;font-size:15px;box-shadow:3px 3px 0 #222;width:max-content}
-#chipHospital{max-width:138px;border-width:2px;border-radius:8px;padding:3px 7px;font-size:11px;line-height:1.15;box-shadow:2px 2px 0 #222;white-space:normal;overflow-wrap:break-word}
+.hudChip{width:104px;height:30px;padding:3px 7px;border-width:2px;border-radius:8px;font:inherit;font-size:12px;line-height:1.15;text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer;box-shadow:2px 2px 0 #222;touch-action:manipulation}
+.hudChip.open{height:auto;min-height:30px;white-space:normal;overflow:visible}
+.chipDetail{display:none;margin-top:3px;font-size:11px;line-height:1.15;font-weight:700;overflow-wrap:break-word}
+.hudChip.open .chipDetail{display:block}
 #objective{position:fixed;top:70px;left:calc(50% + 72px);transform:translateX(-50%);z-index:25;background:#222;color:#ffe27a;border:3px solid #ffe27a;border-radius:10px;padding:7px 14px;font-weight:900;font-size:15px;text-align:center;max-width:calc(100vw - 170px);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
 #miniMap{position:fixed;left:8px;top:68px;width:126px;height:126px;z-index:27;padding:0;border:3px solid rgba(255,255,255,.9);border-radius:20px;overflow:hidden;background:#d9e8c9;box-shadow:0 8px 22px rgba(0,0,0,.38),inset 0 2px 3px rgba(255,255,255,.9),inset 0 -5px 10px rgba(60,80,40,.35);cursor:pointer;touch-action:manipulation}
 #miniMapCanvas{display:block;width:100%;height:100%}
@@ -69,9 +72,9 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 </div>
 <button id="miniMap" style="display:none" aria-label="Open GPS map"><canvas id="miniMapCanvas" width="252" height="252"></canvas><span id="miniMapLabel">📱 GPS</span></button>
 <div id="hud" style="display:none">
-  <div class="chip" id="chipCoins">🪙 0</div>
-  <div class="chip" id="chipMoney">💵 $0.00</div>
-  <div class="chip" id="chipHospital">🏥 $22.00 to go</div>
+  <button type="button" class="chip hudChip" id="chipCoins" aria-expanded="false"><span id="chipCoinsLabel">🪙 Coins</span><span class="chipDetail" id="chipCoinsDetail"></span></button>
+  <button type="button" class="chip hudChip" id="chipMoney" aria-expanded="false"><span id="chipMoneyLabel">💵 Money</span><span class="chipDetail" id="chipMoneyDetail"></span></button>
+  <button type="button" class="chip hudChip" id="chipHospital" aria-expanded="false"><span id="chipHospitalLabel">🏥 Hospital</span><span class="chipDetail" id="chipHospitalDetail"></span></button>
   <div class="chip" id="chipTimer" style="display:none">⏰ 1:30</div>
 </div>
 <div id="objective" style="display:none"></div>
@@ -147,6 +150,8 @@ en:{logoSub:"Mio's first delivery · New York",support:"Support the creator",gas
  rabbit:"Thank you, Mio! How is she today? 💚",mioPizza:"Still sleeping… but she'll wake up. Oh — I ate one slice. 😅",rabbit2:"Ha! Crazy cat. Extra tip for the hospital!",
  mioMilk:"Now… milk for our baby! 🥛",market:"Fresh milk for the little one! Tell her we pray for her! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Here you go, my little star. Mommy will wake up. 💚",
  hospitalGoal:left=>`🏥 Hospital: $${left.toFixed(2)} to go`,hospitalPaid:"🏥 Today's hospital bill PAID! 💚",
+ hudCoins:"🪙 Coins",hudMoney:"💵 Money",hudHospital:"🏥 Hospital",
+ hudCoinsDetail:c=>`${c} coins collected · each coin chips $0.10 off the hospital bill`,hudMoneyDetail:m=>`$${m.toFixed(2)} earned`,hudHospitalDetail:left=>left<=0?"Today's hospital bill PAID! 💚":`$${left.toFixed(2)} to go`,
  phoneHospital:"📱 Hospital: today's bill is ready, Mio. 🏥",phoneBaby:"📱 Reminder: baby's bottle time soon! 🍼",phoneJob:"📱 Ring ring! Another delivery — more hospital money!",
  doctor1:"Good news: today's bill is fully paid. Day, medicine, nurses. ✅",nurse:"She squeezed your paw, Mio. She hears you. 💚",mioHospital:"I'm here, my love. Every delivery brings you closer. 🥺",doctor2:"Keep visiting at night. Love is medicine too. 💚",mioPromise:"By year's end we marry — that's a promise! 💍",
  endTitle:"Level 1 complete!",endNext:"📱 Ring ring… another delivery! Level 2 is coming: more hospital goals, more crazy rides — and a wedding promised by year's end. 💚",
@@ -165,6 +170,8 @@ pt:{logoSub:"Primeira entrega do Mio · Nova York",support:"Apoiar o criador",ga
  rabbit:"Obrigada, Mio! Como ela está hoje? 💚",mioPizza:"Ainda dormindo… mas vai acordar. Ah — comi um pedaço. 😅",rabbit2:"Haha! Gato doido. Gorjeta extra pro hospital!",
  mioMilk:"Agora… leite pro nosso filhinho! 🥛",market:"Leite fresquinho pro pequenino! Diz pra ela que oramos por ela! 🍼",babyWake:"Miau… miau! 🐱",mioFeed:"Toma, minha estrelinha. A mamãe vai acordar. 💚",
  hospitalGoal:left=>`🏥 Hospital: faltam $${left.toFixed(2)}`,hospitalPaid:"🏥 Conta do hospital de hoje PAGA! 💚",
+ hudCoins:"🪙 Moedas",hudMoney:"💵 Dinheiro",hudHospital:"🏥 Hospital",
+ hudCoinsDetail:c=>`${c} moedas pegas · cada moeda abate $0.10 da conta do hospital`,hudMoneyDetail:m=>`$${m.toFixed(2)} ganhos`,hudHospitalDetail:left=>left<=0?"Conta do hospital de hoje PAGA! 💚":`Faltam $${left.toFixed(2)}`,
  phoneHospital:"📱 Hospital: a conta de hoje está pronta, Mio. 🏥",phoneBaby:"📱 Lembrete: já já é hora da mamadeira! 🍼",phoneJob:"📱 Trim trim! Outra entrega — mais dinheiro pro hospital!",
  doctor1:"Boa notícia: a conta de hoje está paga. Dia, remédio, enfermeiros. ✅",nurse:"Ela apertou sua patinha, Mio. Ela te ouve. 💚",mioHospital:"Estou aqui, meu amor. Cada entrega te traz pra perto. 🥺",doctor2:"Continue visitando de noite. Amor também é remédio. 💚",mioPromise:"Até o fim do ano a gente casa — é promessa! 💍",
  endTitle:"Fase 1 completa!",endNext:"📱 Trim trim… outra entrega! A fase 2 vem aí: mais metas do hospital, mais correria doida — e um casamento prometido até o fim do ano. 💚",
@@ -1120,10 +1127,19 @@ function setObjective(i){G.objective=i;const tg=TARGETS[i];
  const ob=$("objective");ob.style.display="block";ob.textContent=t(OBJ_KEYS[i]);}
 function hint(key){if(G.hints[key])return;G.hints[key]=true;const h=$("hint");
  h.textContent=t(key);h.style.display="block";setTimeout(()=>h.style.display="none",4200);}
-function updateHUD(){$("chipCoins").textContent="🪙 "+G.coins;
- $("chipMoney").textContent="💵 $"+G.money.toFixed(2);
+const HUD_CHIPS=["chipCoins","chipMoney","chipHospital"];
+function closeHudChips(){for(const id of HUD_CHIPS){const chip=$(id);chip.classList.remove("open");chip.setAttribute("aria-expanded","false");}}
+function toggleHudChip(id){const chip=$(id),open=!chip.classList.contains("open");closeHudChips();
+ if(open){chip.classList.add("open");chip.setAttribute("aria-expanded","true");}}
+for(const id of HUD_CHIPS)$(id).addEventListener("click",e=>{e.stopPropagation();toggleHudChip(id);});
+window.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest(".hudChip"))closeHudChips();});
+function updateHUD(){$("chipCoinsLabel").textContent=t("hudCoins");
+ $("chipCoinsDetail").textContent=L[lang].hudCoinsDetail(G.coins);
+ $("chipMoneyLabel").textContent=t("hudMoney");
+ $("chipMoneyDetail").textContent=L[lang].hudMoneyDetail(G.money);
  const hc=$("chipHospital"),left=Math.max(0,G.hospitalGoal-G.hospitalPaid);
- hc.textContent=left<=0?t("hospitalPaid"):L[lang].hospitalGoal(left);
+ $("chipHospitalLabel").textContent=t("hudHospital");
+ $("chipHospitalDetail").textContent=L[lang].hudHospitalDetail(left);
  hc.style.background=left<=0?"#d8ffd8":"rgba(255,248,230,.95)";
  $("turboFill").style.height=G.turbo+"%";
  $("btnTurbo").disabled=G.turbo<25&&G.turboOn<=0;
@@ -1582,7 +1598,12 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  player.position.set(CUSTOMER.x,0,CUSTOMER.z);G.y=0;G.grounded=true;G.onTrain=false;G.speed=0;G.turboOn=0;step(.016);
  while(G.cut)nextStep();
  ok("delivered + paid",G.money>0&&G.objective===2&&!moto.userData.pkg.visible);
- ok("hospital goal paid by delivery",G.hospitalPaid>=G.hospitalGoal&&$("chipHospital").textContent.length>3);
+ ok("hospital goal paid by delivery",G.hospitalPaid>=G.hospitalGoal&&$("chipHospitalDetail").textContent.length>3);
+ toggleHudChip("chipHospital");
+ ok("compact HUD chips open one detail at a time",$("chipHospital").classList.contains("open")&&$("chipHospitalLabel").textContent==="🏥 Hospital"&&$("chipHospitalDetail").textContent.includes("PAID"));
+ toggleHudChip("chipCoins");
+ ok("compact HUD detail switches and closes",!$("chipHospital").classList.contains("open")&&$("chipCoins").classList.contains("open"));
+ closeHudChips();ok("compact HUD chips close",!$("chipCoins").classList.contains("open"));
  ok("police Cadillac crew of four",policeCar.userData.passengers.length===4&&
    ["rabbit","monkey","tiger","elephant"].every(sp=>policeCar.userData.passengers.some(c=>c.userData.species===sp)));
  ok("hospital kitty, doctor and nurse ready",hospitalCat.userData.species==="cat"&&doctor.userData.species==="bear"&&nurse.userData.species==="rabbit");
