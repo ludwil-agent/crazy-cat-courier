@@ -267,10 +267,18 @@
 > Wilson: "você já tem um aval pra fazer os dez capítulos... pode mandar bala...
 > não precisa mais de aprovação". Nomes dele: a gatinha chama **Mia**, o filhinho
 > bebê chama **Kaleno** (com K). Nomes aplicados em todo o jogo, capítulo 1 incluso.
-- Seleção de capítulos na tela inicial (todos abertos, ✅ nos terminados,
-  progresso salvo no aparelho), botão de próximo capítulo ao terminar, voltar
-  aos capítulos. Capítulo 1 continua como aprovado, só ganhou os nomes e as
-  moedinhas redondas.
+- Seleção de capítulos na tela inicial (✅ nos terminados, progresso salvo no
+  aparelho), botão de próximo capítulo ao terminar, voltar aos capítulos.
+  Capítulo 1 continua como aprovado, só ganhou os nomes e as moedinhas redondas.
+- **Cadeado nos capítulos (observação de Wilson, 31/12/2026 12:01):** para
+  acessar o próximo capítulo, a pessoa tem que jogar o anterior — nada de tudo
+  livre para não jogar já sabendo o fim, "bem amarradinho". Capítulo 1 sempre
+  aberto; capítulo N só destrava depois de terminar o N-1; capítulo travado
+  mostra 🔒 + "capítulo surpresa" (título e cidade escondidos, sem spoiler) e
+  ao clicar mostra "Termine o capítulo anterior primeiro, pela Mia 💚" (EN
+  primeiro). Quem já terminou capítulos mantém o acesso (replay liberado),
+  progresso salvo continua valendo e o botão próximo capítulo já entra no
+  destravado. Atalhos de URL também respeitam o cadeado.
 - Mapa maior a cada capítulo: 612×612 (Nova York) → 680 Brooklyn → 748 Queens
   → 816 Bronx → 884 Jersey City → 952 Hoboken → 1020 Newark → 1088 Yonkers →
   1156 Staten Island → **1224×1224 Long Island** (capítulo 10, o maior).
@@ -298,3 +306,5 @@
   frase final: **"Mio e Mia voltarão em breve"** / "Mio and Mia will return soon".
 - Testes 64/64 (21 novos de capítulos). Nenhuma vitrine nova nesta etapa:
   Wilson joga primeiro, depois anuncia.
+- Cadeado publicado e conferido (testes 72/72); Wilson autorizou anunciar o
+  jogo completo nas plataformas (31/12/2026 12:02) — textos em SHOWCASE.md.

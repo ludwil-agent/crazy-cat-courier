@@ -73,6 +73,11 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
 .chapterBtn{border:3px solid #222;background:#fff;border-radius:12px;padding:9px 10px;font:inherit;font-weight:900;font-size:13px;line-height:1.25;cursor:pointer;box-shadow:3px 3px 0 #222;text-align:left}
 .chapterBtn small{display:block;font-size:11px;font-weight:700;opacity:.75}
 .chapterBtn.done{background:#d8ffd8}.chapterBtn.current{background:#ffe27a}
+.chapterBtn.locked{background:#e9e2d2;color:#6b6252;opacity:.8;box-shadow:3px 3px 0 #8a7f68}
+.chapterBtn.locked:active{transform:none;box-shadow:3px 3px 0 #8a7f68}
+@keyframes lockWiggle{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.chapterBtn.wiggle{animation:lockWiggle .28s ease 2}
+#chapterLockMsg{display:none;background:#222;color:#ffe27a;border:3px solid #ffe27a;border-radius:10px;padding:8px 12px;font-weight:900;font-size:14px;margin:0 0 10px}
 .chapterBtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #222}
 .btnRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 #rain{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;opacity:.5;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(190,220,255,.55) 19px 20px,transparent 21px 42px);animation:rainfall .35s linear infinite}
@@ -147,6 +152,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Courier New",ui-mono
     <div style="font-size:40px">🐱💚🐱</div>
     <h2 id="chapterTitle">Choose a chapter</h2>
     <p id="chapterSub" style="font-size:14px">Mio &amp; Mia's story — bigger city, more deliveries and more police every chapter.</p>
+    <p id="chapterLockMsg"></p>
     <div id="chapterGrid"></div>
     <button class="bigbtn" id="btnChapterBack" style="background:#fff;font-size:16px;padding:10px 20px">← BACK</button>
   </div>
@@ -213,7 +219,9 @@ en:{logoSub:"Mio & Mia · 10 chapters",support:"Support the creator",gas:"GAS!",
  endTitle:"Chapter complete!",endNext:"📱 Ring ring… another delivery! Level 2 is coming: more hospital goals, more crazy rides — and a wedding promised by year's end. 💚",
  again:"↻ PLAY AGAIN",stats:(c,m,t,hp,hg)=>`🪙 Coins: <b>${c}</b> · 💵 Earned: <b>$${m.toFixed(2)}</b><br>🏥 Hospital today: <b>$${hp.toFixed(2)} / $${hg.toFixed(2)}</b> ${hp>=hg?"✅ PAID":""}<br>⏰ Delivery time: <b>${t}</b>`,
  late:"A little late, but delivered with love! 💚",ontime:"On time! Extra tip! ⭐",tapNext:"▶ tap",
- chapters:"🗂️ CHAPTERS",chooseChapter:"Choose a chapter",chapterSub:"Mio & Mia's story — bigger city, more deliveries and more police every chapter. All chapters open; ✅ = finished.",
+ chapters:"🗂️ CHAPTERS",chooseChapter:"Choose a chapter",chapterSub:"Mio & Mia's story — bigger city, more deliveries and more police every chapter. Finish a chapter to unlock the next; ✅ = finished.",
+ chapterLocked:"🔒 Finish the previous chapter first, for Mia 💚",chapterMystery:"A surprise chapter… 🤫",
+ chapterLockedTitle:n=>"Chapter "+n,
  back:"← BACK",nextChapter:"▶ NEXT CHAPTER",menu:"🗂️ CHAPTERS",playChapter:n=>"▶ PLAY CHAPTER "+n,
  chapterDone:n=>"Chapter "+n+" complete! 🎉",chapterCard:(n,city,del,pol)=>city+" · "+del+(del===1?" delivery":" deliveries")+" · 🚓 "+pol,
  objPickupG:(n,total,item)=>"📦 Delivery "+n+"/"+total+": pick up the "+item+"!",
@@ -248,7 +256,9 @@ pt:{logoSub:"Mio & Mia · 10 capítulos",support:"Apoiar o criador",gas:"ACELERA
  endTitle:"Capítulo completo!",endNext:"📱 Trim trim… outra entrega! A fase 2 vem aí: mais metas do hospital, mais correria doida — e um casamento prometido até o fim do ano. 💚",
  again:"↻ JOGAR DE NOVO",stats:(c,m,t,hp,hg)=>`🪙 Moedinhas: <b>${c}</b> · 💵 Ganhou: <b>$${m.toFixed(2)}</b><br>🏥 Hospital hoje: <b>$${hp.toFixed(2)} / $${hg.toFixed(2)}</b> ${hp>=hg?"✅ PAGO":""}<br>⏰ Tempo da entrega: <b>${t}</b>`,
  late:"Um pouquinho atrasado, mas entregue com amor! 💚",ontime:"No tempo! Gorjeta extra! ⭐",tapNext:"▶ toca",
- chapters:"🗂️ CAPÍTULOS",chooseChapter:"Escolha um capítulo",chapterSub:"A história do Mio e da Mia — cidade maior, mais entregas e mais polícia a cada capítulo. Todos abertos; ✅ = terminado.",
+ chapters:"🗂️ CAPÍTULOS",chooseChapter:"Escolha um capítulo",chapterSub:"A história do Mio e da Mia — cidade maior, mais entregas e mais polícia a cada capítulo. Termine um capítulo para destravar o próximo; ✅ = terminado.",
+ chapterLocked:"🔒 Termine o capítulo anterior primeiro, pela Mia 💚",chapterMystery:"Um capítulo surpresa… 🤫",
+ chapterLockedTitle:n=>"Capítulo "+n,
  back:"← VOLTAR",nextChapter:"▶ PRÓXIMO CAPÍTULO",menu:"🗂️ CAPÍTULOS",playChapter:n=>"▶ JOGAR CAPÍTULO "+n,
  chapterDone:n=>"Capítulo "+n+" completo! 🎉",chapterCard:(n,city,del,pol)=>city+" · "+del+(del===1?" entrega":" entregas")+" · 🚓 "+pol,
  objPickupG:(n,total,item)=>"📦 Entrega "+n+"/"+total+": pegue "+item+"!",
@@ -269,8 +279,11 @@ const t=k=>L[lang][k]||k;
    Mia is the beloved kitty, Kaleno (with K) is the baby. Every chapter: a bigger
    city, more deliveries, more comic police (1 car in ch.1 up to 15 in ch.10,
    police motos joining from the middle), Mia one step closer to waking, and
-   chapter 10 is the wedding + honeymoon drive. All chapters open to play;
-   finished ones get a ✅ and progress is saved on the device. */
+   chapter 10 is the wedding + honeymoon drive. Chapters unlock in sequence
+   (Wilson, 31/12/2026: "bem amarradinho" — nobody plays the ending first):
+   chapter 1 is always open, chapter N opens only after finishing N-1, and a
+   locked chapter hides its title so the story is never spoiled. Finished
+   chapters get a ✅, stay replayable, and progress is saved on the device. */
 const CHAPTERS=[
  {n:1,city:"New York",world:306,deliveries:1,police:1,bikes:0,goal:22,rain:false,
   titleEn:"The First Milk",titlePt:"O Primeiro Leite",itemEn:"hot package",itemPt:"o pacote quente",theme:{fog:0xf6c99b,sun:1.85}},
@@ -1827,8 +1840,18 @@ const G={mode:"title",paused:false,objective:0,coins:0,money:0,turbo:0,turboOn:0
  deliveriesDone:0,drive:false,driveT:0,completed:{}};
 try{G.chapter=clamp(parseInt(localStorage.getItem("ccc-chapter"))||1,1,10);
  G.completed=JSON.parse(localStorage.getItem("ccc-completed")||"{}")||{};}catch(e){}
+if(!G.completed||typeof G.completed!=="object")G.completed={};
 function saveProgress(){try{localStorage.setItem("ccc-chapter",String(G.chapter));
  localStorage.setItem("ccc-completed",JSON.stringify(G.completed));}catch(e){}}
+/* chapter lock (Wilson 31/12/2026): the next chapter only opens after finishing
+   the previous one — nobody skips ahead and spoils the ending. Chapter 1 is
+   always open; a finished chapter stays open for replay, and finishing one
+   unlocks the next right away (showEnd/showFinal save before the buttons). */
+function chapterUnlocked(n){n=clamp(Math.round(n)||1,1,10);
+ return n===1||!!G.completed[n]||!!G.completed[n-1];}
+function nextChapterToPlay(){for(let n=1;n<=10;n++)
+ if(chapterUnlocked(n)&&!G.completed[n])return n;return 10;}
+if(!chapterUnlocked(G.chapter))G.chapter=nextChapterToPlay();
 let TARGETS=[BAKERY,CUSTOMER,MARKET,HOME];
 let OBJ_KEYS=["objPickup","objDeliver","objMarket","objHome"];
 const marker=window.__marker;
@@ -1982,6 +2005,8 @@ function startChapterIntro(cfg){
    playStoryLines(cfg.intro,"house",()=>fade(startRide));}
 }
 function startChapter(n){
+ n=clamp(Math.round(n)||1,1,10);
+ if(!chapterUnlocked(n)){openChapters();showLockedMsg();return false;}
  const cfg=chapterCfg(n);G.chapter=n;saveProgress();
  G.coins=0;G.money=0;G.turbo=0;G.turboOn=0;G.timer=-1;G.deliverTime=0;
  G.phoneEvents={};G.hospitalGoal=cfg.goal;G.hospitalPaid=0;G.deliveriesDone=0;
@@ -1996,6 +2021,7 @@ function startChapter(n){
  $("night").style.display="none";
  audio();engineStart();applyLang();updateHUD();
  if(n===1)startIntro();else startChapterIntro(cfg);
+ return true;
 }
 function genericArrive(){
  const cfg=chapterCfg(G.chapter),st=G.stops[G.objective];if(!st)return;
@@ -2162,19 +2188,36 @@ function showEnd(){G.mode="end";G.drive=false;hideBubble();hideRideControls();
  $("btnNextChapter").style.display=G.chapter<10?"":"none";
  $("endScreen").style.display="flex";sWin();}
 const chapterBtns=[];
+function showLockedMsg(){const m=$("chapterLockMsg");if(!m)return;
+ m.textContent=t("chapterLocked");m.style.display="block";}
 function renderChapters(){
  const grid=$("chapterGrid");grid.innerHTML="";chapterBtns.length=0;
+ const lockMsg=$("chapterLockMsg"),msgShown=!!lockMsg&&lockMsg.style.display==="block";
+ if(lockMsg){lockMsg.textContent=t("chapterLocked");
+   lockMsg.style.display=msgShown?"block":"none";}
  CHAPTERS.forEach(cfg=>{
+   const unlocked=chapterUnlocked(cfg.n);
    const b=document.createElement("button");b.className="chapterBtn"+
-     (G.completed[cfg.n]?" done":"")+(cfg.n===G.chapter?" current":"");
-   b.innerHTML=(G.completed[cfg.n]?"✅ ":"")+"<b>"+cfg.n+". "+chapterTitle(cfg)+"</b><small>"+
-     L[lang].chapterCard(cfg.n,cfg.city,cfg.deliveries,cfg.police)+
-     (cfg.bikes?" + 🏍️ "+cfg.bikes:"")+(cfg.rain?" · 🌧️":"")+"</small>";
-   b.addEventListener("click",()=>startChapter(cfg.n));
+     (unlocked?"":" locked")+(G.completed[cfg.n]?" done":"")+
+     (unlocked&&cfg.n===G.chapter?" current":"");
+   b.setAttribute("aria-disabled",unlocked?"false":"true");
+   if(unlocked){
+     b.innerHTML=(G.completed[cfg.n]?"✅ ":"")+"<b>"+cfg.n+". "+chapterTitle(cfg)+"</b><small>"+
+       L[lang].chapterCard(cfg.n,cfg.city,cfg.deliveries,cfg.police)+
+       (cfg.bikes?" + 🏍️ "+cfg.bikes:"")+(cfg.rain?" · 🌧️":"")+"</small>";
+     b.addEventListener("click",()=>startChapter(cfg.n));
+   }else{ /* locked: padlock + mystery, title hidden so the story is not spoiled */
+     b.innerHTML="🔒 <b>"+L[lang].chapterLockedTitle(cfg.n)+"</b><small>"+
+       t("chapterMystery")+"</small>";
+     b.addEventListener("click",()=>{showLockedMsg();
+       b.classList.remove("wiggle");void b.offsetWidth;b.classList.add("wiggle");});
+   }
    grid.appendChild(b);chapterBtns.push(b);});
 }
 function openChapters(){$("titleScreen").style.display="none";$("endScreen").style.display="none";
- $("finalScreen").style.display="none";renderChapters();$("chapterScreen").style.display="flex";}
+ $("finalScreen").style.display="none";
+ const lockMsg=$("chapterLockMsg");if(lockMsg)lockMsg.style.display="none";
+ renderChapters();$("chapterScreen").style.display="flex";}
 $("btnPlay").addEventListener("click",()=>{audio();startChapter(G.chapter);});
 $("btnChapters").addEventListener("click",openChapters);
 $("btnMenu").addEventListener("click",openChapters);
@@ -2702,8 +2745,36 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
    L.pt.finalPhrase==="Mio e Mia voltarão em breve");
  ok("round shiny 3D coins",window.__coinMesh.geometry.args[0]===window.__coinMesh.geometry.args[1]&&
    window.__coinMesh.geometry.args[3]>=20&&trainCoins[0].m.geometry.args[3]>=20);
+ /* ---- chapter lock (Wilson 31/12/2026: finish one to unlock the next) ---- */
+ G.completed={};G.chapter=1;renderChapters();
+ ok("chapter 1 open, chapters 2-10 locked with padlock",chapterBtns.length===10&&
+   !chapterBtns[0].className.includes("locked")&&
+   chapterBtns.slice(1).every(b=>b.className.includes("locked")&&b.innerHTML.includes("🔒")));
+ ok("locked chapter hides title and city (no spoiler)",
+   !chapterBtns[9].innerHTML.includes("Wedding")&&!chapterBtns[1].innerHTML.includes("Brooklyn")&&
+   chapterBtns[9].innerHTML.includes("surprise"));
+ ok("chapter 2 locked before finishing chapter 1",
+   chapterUnlocked(1)&&!chapterUnlocked(2)&&nextChapterToPlay()===1);
+ ok("locked chapter refuses to start",startChapter(2)===false&&G.chapter===1&&
+   $("chapterLockMsg").textContent.includes("Finish the previous chapter"));
+ lang="pt";showLockedMsg();
+ ok("locked message in PT",$("chapterLockMsg").textContent.includes("Termine o capítulo anterior"));
+ lang="en";applyLang();
+ G.completed={1:true};renderChapters();
+ ok("finishing chapter 1 unlocks chapter 2 only",chapterUnlocked(2)&&!chapterUnlocked(3)&&
+   !chapterBtns[1].className.includes("locked")&&chapterBtns[2].className.includes("locked")&&
+   nextChapterToPlay()===2);
+ G.completed={1:true,2:true,3:true};
+ ok("saved progress respected: finished stay open, next unlocked",
+   chapterUnlocked(2)&&chapterUnlocked(3)&&chapterUnlocked(4)&&!chapterUnlocked(5)&&
+   nextChapterToPlay()===4);
+ G.completed={10:true};
+ ok("already-finished chapter stays replayable",chapterUnlocked(10)&&!chapterUnlocked(9));
+ /* unlock the road legitimately (1-9 finished) for the flow tests below */
+ G.completed={1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true};
  renderChapters();
- ok("chapter select lists all 10 open",chapterBtns.length===10);
+ ok("chapter select lists all 10, unlocked by progress",chapterBtns.length===10&&
+   chapterBtns.every(b=>!b.className.includes("locked")));
  startChapter(2);while(G.cut)nextStep();startRide();
  ok("chapter 2: Brooklyn, 2 deliveries, bigger map",G.chapter===2&&WORLD===340&&
    G.stops.length===5&&G.mode==="ride"&&G.objective===0&&
@@ -2748,21 +2819,21 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  return R;}
 window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,mioVoice,ANIMAL_SOUNDS,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME,
  quality:()=>({mode:Q.mode,tier:Q.tier,fps:Math.round(Q.fps)}),setQualityMode,applyQuality,QUALITY_TIERS,GLOW_OBJECTS,
- CHAPTERS,chapterCfg,startChapter,layoutStops,layoutCoins,policeFleet,activePoliceCounts,stopPolice,
+ CHAPTERS,chapterCfg,startChapter,chapterUnlocked,nextChapterToPlay,layoutStops,layoutCoins,policeFleet,activePoliceCounts,stopPolice,
  startWeddingScene,startHoneymoon,showFinal,renderChapters,openChapters,miaWedding,mioWedding,kalenoWedding,
  honeyCars,WEDDING_LINES,HONEY_LINES,get WORLD(){return WORLD;}};
 addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();applyQuality(Q.tier);syncCoins();
 camera.position.set(HOME.x+14,8,HOME.z+14);camera.lookAt(HOME.x,2,HOME.z-4);
 const autoChapter=parseInt((location.search.match(/[?&]chapter=(\d+)/)||[])[1]);
-if(autoChapter>=1&&autoChapter<=10){G.chapter=autoChapter;setWorld(autoChapter);
+if(autoChapter>=1&&autoChapter<=10&&chapterUnlocked(autoChapter)){G.chapter=autoChapter;setWorld(autoChapter);
  if(autoChapter>1)layoutStops(chapterCfg(autoChapter));layoutCoins();
  motoUpgrade.visible=autoChapter>=8;applyLang();updateHUD();}
 if(/[?&]auto=intro/.test(location.search)){$("titleScreen").style.display="none";startIntro();}
 if(/[?&]auto=ride/.test(location.search)){$("titleScreen").style.display="none";startRide();G.speed=11;}
 if(/[?&]auto=hospital/.test(location.search)){$("titleScreen").style.display="none";startHospitalScene();}
 if(/[?&]auto=chapters/.test(location.search)){openChapters();}
-if(/[?&]auto=wedding/.test(location.search)){$("titleScreen").style.display="none";G.chapter=10;startWeddingScene();}
-if(/[?&]auto=honeymoon/.test(location.search)){$("titleScreen").style.display="none";G.chapter=10;startHoneymoon();}
+if(/[?&]auto=wedding/.test(location.search)&&chapterUnlocked(10)){$("titleScreen").style.display="none";G.chapter=10;startWeddingScene();}
+if(/[?&]auto=honeymoon/.test(location.search)&&chapterUnlocked(10)){$("titleScreen").style.display="none";G.chapter=10;startHoneymoon();}
 if(/[?&]test=1/.test(location.search)){const r=runTests();
  document.title="TESTS "+r.filter(x=>x.ok).length+"/"+r.length;
  console.log(r.map(x=>(x.ok?"PASS ":"FAIL ")+x.name).join("\n"));}

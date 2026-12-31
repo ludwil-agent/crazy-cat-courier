@@ -266,3 +266,22 @@
 - Capítulo 1 preservado como aprovado (só nomes Mia/Kaleno + moedas redondas).
   HUD, áudio, ultra graphics, botão de apoio e licença mantidos.
 - Testes 64/64. Nenhuma vitrine nova — Wilson joga primeiro.
+
+## 31/12/2026 12:01 — cadeado nos capítulos (observação do Wilson)
+- Wilson, logo depois da entrega dos 10 capítulos: para ter acesso ao próximo
+  capítulo, a pessoa tem que jogar o capítulo anterior. Não deixar tudo livre,
+  para a pessoa não jogar já sabendo o fim — "bem amarradinho".
+- Feito e publicado no mesmo link: capítulo 1 sempre aberto; capítulo N só
+  destrava depois de terminar o N-1. Capítulo travado mostra 🔒 + "A surprise
+  chapter… 🤫" (título e cidade escondidos, sem spoiler), balança ao clicar e
+  mostra "🔒 Finish the previous chapter first, for Mia 💚" / "🔒 Termine o
+  capítulo anterior primeiro, pela Mia 💚" (PT/EN). Não entra ao clicar.
+- Progresso salvo continua valendo: quem já terminou capítulos mantém o acesso
+  e pode rejogar; terminar um capítulo já deixa o próximo destravado (botão
+  próximo capítulo funcionando). Botão Jogar e atalhos de URL também respeitam
+  o cadeado.
+- Testes 72/72 (8 novos do cadeado), conferência visual em tamanho de celular
+  da seleção com cadeados e do clique no capítulo travado.
+- Wilson autorizou em seguida (12:02) anunciar nas plataformas que o jogo está
+  completo, com resumo breve da historinha — textos em SHOWCASE.md; publicação
+  nas vitrines é etapa separada no navegador.

@@ -33,7 +33,9 @@ from Mio's helmet to the taxis. English first, with a PT/EN button (🇧🇷 por
   and a moonlit honeymoon drive with all their friends following behind.
   Police grows from 1 Cadillac to **15 cars + 5 police motos** in chapter 10;
   the map grows from 612×612 to 1224×1224. Round, shiny 3D coins line every route.
-  Chapter select on the title screen; progress is saved on the device.
+  Chapters unlock in sequence — finish one to open the next (locked chapters
+  hide their title, no spoilers); chapter select on the title screen, progress
+  saved on the device.
 - Square 3D speech bubbles with cute critter chatter (no spoken voice), a mini-map in the
   top-left corner plus a big GPS map on Mio's phone (tap either: pause, zoom, alleys,
   train and police marked), and a discreet golden arrow.
@@ -60,6 +62,7 @@ Wilson de Jesus (Ludwil Unity), © 2026.
 ## Run it locally
 
 Open `index.html` in a browser, or serve the folder: `npx serve .`
-Tests: `node tests/headless.mjs` (64 checks: i18n parity, 6× city, chunk streaming,
+Tests: `node tests/headless.mjs` (72 checks: i18n parity, 6× city, chunk streaming,
 round coins, turbo, police fleet/hide/disguise, train roof, GPS pause, full delivery
-flow, 10-chapter map/police graduation, wedding + honeymoon finale, collision).
+flow, 10-chapter map/police graduation, chapter lock/unlock sequence, wedding +
+honeymoon finale, collision).
