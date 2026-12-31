@@ -233,3 +233,17 @@
   bichinho com seu barulhinho fofo (cachorro latindo, galo cacarejando etc.)
   além do balãozinho/cochichinho; Mio miando e grunhindo toda hora.
 - Musiquinha original sintetizada no jogo, sem música protegida de terceiros.
+
+## Áudio dos bichinhos — reconhecível de verdade (31/12/2026 00:27)
+- Wilson ouviu e disse que o barulho dos bichos não tinha dado certo (só um
+  barulhinho). Trocado por síntese de formantes: fonte com contorno de tom +
+  filtros de boca/garganta varrendo vogais + ruído de respiração, vibrato e
+  pulsos de amplitude. Sons sintetizados no código, não gravações reais.
+- Cada bicho com o seu: gato miando (mi-au com subida/descida e vibrato),
+  cachorro latindo au-au seco, galo co-co-ri-co, porco oinc nasal, pombo
+  pruu-pruu, macaco guinchando, elefante trombeteando, coelho guinchinho,
+  urso rosnando, raposa ganindo, tartaruga zumbindo baixinho, guaxinim
+  estalando, tigre bufando, filhotinho miando fininho.
+- Mio com variação durante a corrida: miau curto, miau longo e ronrono.
+- Sons perto (com lado esquerdo/direito), ao pular assustado e nas conversas,
+  sem bagunça; sirene, buzina, musiquinha e botão de volume mantidos.

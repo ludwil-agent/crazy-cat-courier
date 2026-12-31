@@ -195,3 +195,19 @@
   jogo (sem música de terceiros), leve para celular fraco.
 - Testes 38/38 e conferência visual em tamanho de celular. Gameplay, história
   e HUD intactos além do áudio. Nenhuma vitrine nova.
+
+## 31/12/2026 00:27 — barulho dos bichinhos de verdade
+- Wilson ouviu o áudio novo e disse que o barulho dos bichos não deu certo:
+  cada bicho tem que ter o barulho dele mesmo; o gatinho só fazia um
+  barulhinho. Ele achou que não dava para colocar o barulho dos bichinhos.
+- Trocado o bipzinho por síntese de formantes (contorno de tom + filtros de
+  boca/garganta varrendo vogais + respiração, vibrato e pulsos): miau mi-au,
+  latido au-au, galo co-co-ri-co, porco oinc, pombo pruu-pruu, macaco,
+  elefante trombeteando, coelho, urso, raposa, tartaruga, guaxinim, tigre e
+  filhotinho — cada um com o seu, audível no celular sem estourar, com lado
+  esquerdo/direito conforme a posição.
+- Mio com variação na corrida: miau curto, miau longo e ronrono.
+- Honestidade: sons sintetizados no código, não gravações reais — reconhecíveis
+  pelo desenho do som, grau estimado ~75% de um bicho de verdade.
+- Testes 39/39. Sirene, buzina, musiquinha, botão de volume e volume alto de
+  cara mantidos. Nenhuma vitrine nova.

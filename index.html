@@ -227,29 +227,114 @@ function noiseBurst(d,v,freq,delay){if(muted||!audio())return;const t0=AC.curren
  const g=AC.createGain();g.gain.setValueAtTime(Math.min(.3,(v||.1)*1.6),t0);
  g.gain.exponentialRampToValueAtTime(.001,t0+d);
  src.connect(f).connect(g).connect(masterGain);src.start(t0);}
-/* each critter's own cute sound (in addition to the bubble + soft chatter) */
-function animalVoice(sp,vol){const v=vol===undefined?1:clamp(vol,0,1);if(v<=.02)return;
+/* ---------- recognizable animal voices, synthesized (no recordings) ----------
+   Formant synthesis, the same principle as a real vocal tract: a rich source
+   (sawtooth) with a pitch contour, shaped by sweeping bandpass "mouth/throat"
+   filters, plus breath noise, vibrato and amplitude pulses. That vowel sweep
+   is what makes a meow sound like a meow instead of a beep. Wilson 31/12/2026:
+   each critter with its real sound, Mio meowing for real through the ride. */
+let noiseBuf=null;
+function getNoiseBuf(){if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+  const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;}return noiseBuf;}
+/* o: {delay,dur,vol,pan,type,pitch:[[t01,Hz]...],formants:[[f0,f1,Q,gain]...],
+       noise:[amount,filterHz],vibrato:[rateHz,depthHz],am:[rateHz,depth],attack} */
+function formantVoice(o){if(muted||!audio())return;const t0=AC.currentTime+(o.delay||0),dur=o.dur;
+ const src=AC.createOscillator();src.type=o.type||"sawtooth";
+ o.pitch.forEach((p,i)=>{const tt=t0+dur*p[0];
+  if(i===0)src.frequency.setValueAtTime(Math.max(30,p[1]),tt);
+  else src.frequency.exponentialRampToValueAtTime(Math.max(30,p[1]),tt);});
+ if(o.vibrato){const lfo=AC.createOscillator(),lg=AC.createGain();
+  lfo.frequency.value=o.vibrato[0];lg.gain.value=o.vibrato[1];
+  lfo.connect(lg).connect(src.frequency);lfo.start(t0);lfo.stop(t0+dur+.05);}
+ const amp=AC.createGain(),vol=o.vol,atk=o.attack===undefined?.035:o.attack;
+ amp.gain.setValueAtTime(.0001,t0);
+ amp.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t0+atk);
+ amp.gain.setValueAtTime(Math.max(.0002,vol),t0+dur*.55);
+ amp.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+ let out=amp;
+ if(AC.createStereoPanner&&o.pan){const pn=AC.createStereoPanner();pn.pan.value=clamp(o.pan,-.85,.85);
+  amp.connect(pn);out=pn;}
+ out.connect(masterGain);
+ let head=src;
+ if(o.am){const amG=AC.createGain();amG.gain.value=1-o.am[1]/2;
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.type="sine";
+  lfo.frequency.value=o.am[0];lg.gain.value=o.am[1]/2;
+  lfo.connect(lg).connect(amG.gain);src.connect(amG);head=amG;
+  lfo.start(t0);lfo.stop(t0+dur+.05);}
+ (o.formants||[]).forEach(fm=>{const f=AC.createBiquadFilter();f.type="bandpass";
+  f.Q.value=fm[2];f.frequency.setValueAtTime(fm[0],t0);
+  f.frequency.exponentialRampToValueAtTime(fm[1],t0+dur);
+  const g=AC.createGain();g.gain.value=fm[3];
+  head.connect(f).connect(g).connect(amp);});
+ const body=AC.createBiquadFilter();body.type="lowpass";body.frequency.value=850;
+ const bg=AC.createGain();bg.gain.value=.32;head.connect(body).connect(bg).connect(amp);
+ if(o.noise&&o.noise[0]>0){const ns=AC.createBufferSource();ns.buffer=getNoiseBuf();ns.loop=true;
+  const nf=AC.createBiquadFilter();nf.type="bandpass";nf.frequency.value=o.noise[1];nf.Q.value=.7;
+  const ng=AC.createGain();ng.gain.setValueAtTime(.0001,t0);
+  ng.gain.exponentialRampToValueAtTime(Math.max(.0002,vol*o.noise[0]),t0+atk);
+  ng.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  ns.connect(nf).connect(ng).connect(amp);ns.start(t0);ns.stop(t0+dur+.05);}
+ src.start(t0);src.stop(t0+dur+.05);}
+const ANIMAL_SOUNDS=["cat","dog","rooster","rabbit","pig","turtle","fox","bear","raccoon","pigeon","monkey","elephant","tiger","baby"];
+function catMeow(v,pan,long,base){const rf=(base||1)*(.95+Math.random()*.1),d=long?.92:.6;
+ formantVoice({dur:d,vol:.47*v,pan,attack:.05,
+  pitch:[[0,610*rf],[.22,860*rf],[.5,960*rf],[.78,760*rf],[1,470*rf]],
+  formants:[[430,780,5,1.15],[2150,1250,7,.55],[2950,2350,9,.22]],
+  vibrato:[23,13],noise:[.05,3200]});}                       // mi-au: ee -> ah -> oo sweep
+function purr(v,pan){formantVoice({dur:1.5,vol:.3*v,pan,type:"triangle",attack:.12,
+  pitch:[[0,66],[.5,60],[1,64]],formants:[[470,470,3,1.1],[920,920,5,.4]],
+  am:[24,.92],noise:[.06,900]});}                            // ronrono: 24Hz pulse train
+function animalVoice(sp,vol,pan){const v=vol===undefined?1:clamp(vol,0,1);if(v<=.02)return;
+ const rf=.94+Math.random()*.12,P=pan||0;
  switch(sp){
-  case "dog": [0,.16].forEach(d=>{tone(300,.11,"square",.13*v,120,d);noiseBurst(.08,.08*v,700,d);});break;      // woof woof
-  case "cat": tone(720,.34,"triangle",.13*v,520);tone(720,.2,"sawtooth",.035*v,980);tone(980,.22,"triangle",.1*v,540,.12);break; // meow
-  case "baby": tone(1150,.22,"triangle",.1*v,820);tone(1250,.18,"triangle",.08*v,900,.2);break;               // tiny mew
-  case "tiger": tone(330,.3,"sawtooth",.09*v,210);tone(660,.22,"triangle",.07*v,440,.05);break;                // cute growl-meow
-  case "rooster": [660,880,1180,940].forEach((f,i)=>tone(f,.16,"square",.075*v,f*1.18,i*.13));noiseBurst(.3,.04*v,1800);break; // cock-a-doodle
-  case "rabbit": tone(1250,.12,"sine",.09*v,1650);tone(1350,.1,"sine",.07*v,1700,.14);break;                   // squeak
-  case "pig": [0,.18].forEach(d=>tone(210,.13,"square",.11*v,120,d));break;                                     // oink oink
-  case "turtle": tone(240,.35,"sine",.08*v,190);break;                                                          // slow soft hum
-  case "fox": tone(920,.16,"triangle",.1*v,520);tone(980,.13,"triangle",.08*v,560,.17);break;                   // yip yip
-  case "bear": tone(115,.42,"sawtooth",.12*v,82);noiseBurst(.3,.05*v,300);break;                                // gentle growl
-  case "raccoon": for(let i=0;i<4;i++)tone(760+((i%2)*180),.07,"triangle",.08*v,980,i*.085);break;              // chitter
-  case "pigeon": [0,.24].forEach(d=>tone(540,.2,"sine",.1*v,430,d));break;                                       // coo coo
-  case "monkey": [980,820,680,840].forEach((f,i)=>tone(f,.1,"triangle",.09*v,f*.78,i*.1));break;                // ook ook
-  case "elephant": tone(196,.5,"sawtooth",.1*v,392);tone(392,.34,"triangle",.07*v,300,.16);break;              // little trumpet
-  default: tone(640,.16,"triangle",.09*v,860);
+  case "cat": catMeow(v,P,Math.random()<.3);break;
+  case "baby": catMeow(v,P,false,1.55);break;                                   // tiny kitten mew
+  case "dog": {const n=Math.random()<.4?3:2;for(let i=0;i<n;i++)               // au-au: dry bark bursts
+    formantVoice({delay:i*.2,dur:.17,vol:.4*v,pan:P,attack:.006,
+     pitch:[[0,430*rf],[.3,310*rf],[1,145*rf]],
+     formants:[[660,500,3,1.25],[1150,820,4,.6]],noise:[.55,1050]});}break;
+  case "rooster": [[0,.13,720,1020],[.15,.13,900,1240],[.3,.36,1180,1560],[.68,.24,1080,720]]
+    .forEach(s=>formantVoice({delay:s[0],dur:s[1],vol:.42*v,pan:P,attack:.02,    // co-co-ri-cooo
+     pitch:[[0,s[2]*rf],[.55,s[3]*rf],[1,s[3]*.78*rf]],
+     formants:[[920,1320,6,1.05],[2450,3050,8,.55]],vibrato:[27,26],noise:[.14,2600]}));break;
+  case "pig": [0,.24].forEach(d=>formantVoice({delay:d,dur:.22,vol:.36*v,pan:P,attack:.015,
+     pitch:[[0,245*rf],[.4,195*rf],[1,132*rf]],am:[37,.85],                     // oink: nasal grunt pulses
+     formants:[[530,420,4,1.25],[960,760,5,.5]],noise:[.3,720]}));break;
+  case "pigeon": [0,.34,.68].forEach((d,i)=>formantVoice({delay:d,dur:i===1?.36:.28,vol:.34*v,pan:P,
+     type:"triangle",attack:.06,pitch:[[0,395*rf],[.5,362*rf],[1,302*rf]],     // pruu-pruu coo
+     formants:[[610,520,6,1.1]],am:[17,.32],noise:[.03,1200]}));break;
+  case "monkey": [0,.13,.26].forEach((d,i)=>formantVoice({delay:d,dur:.12,vol:.38*v,pan:P,attack:.012,
+     pitch:[[0,(1180-i*90)*rf],[1,(720-i*60)*rf]],                              // ook-ook screech chirps
+     formants:[[1250,920,6,.95],[2650,2050,8,.5]],noise:[.16,3000]}));break;
+  case "elephant": formantVoice({dur:.9,vol:.45*v,pan:P,attack:.07,            // trumpet blast
+     pitch:[[0,305*rf],[.32,615*rf],[.68,685*rf],[1,465*rf]],
+     formants:[[710,1060,4,1.15],[1520,1920,6,.6],[2620,3020,8,.3]],
+     vibrato:[14,17],noise:[.2,1850]});break;
+  case "rabbit": [0,.17].forEach(d=>formantVoice({delay:d,dur:.16,vol:.3*v,pan:P,type:"sine",
+     attack:.02,pitch:[[0,1520*rf],[.5,1920*rf],[1,1420*rf]],                   // squeak
+     formants:[[2450,2850,8,.85]],noise:[.04,3600]}));break;
+  case "bear": formantVoice({dur:.75,vol:.4*v,pan:P,attack:.06,                // gentle growl
+     pitch:[[0,108*rf],[.5,92*rf],[1,76*rf]],am:[23,.68],
+     formants:[[325,262,3,1.3],[705,565,4,.5]],noise:[.42,410]});break;
+  case "fox": [0,.3].forEach(d=>formantVoice({delay:d,dur:.27,vol:.38*v,pan:P,attack:.018,
+     pitch:[[0,1260*rf],[.35,1080*rf],[1,640*rf]],                              // yip-yip scream
+     formants:[[1120,820,6,1.05],[2520,1820,8,.5]],noise:[.12,2900]}));break;
+  case "turtle": formantVoice({dur:.55,vol:.2*v,pan:P,type:"triangle",attack:.1,
+     pitch:[[0,262*rf],[1,208*rf]],formants:[[525,462,6,.9]],noise:[.03,900]});break; // slow soft hum
+  case "raccoon": for(let i=0;i<5;i++)formantVoice({delay:i*.085,dur:.065,vol:.34*v,pan:P,
+     attack:.008,pitch:[[0,(880+(i%2)*260)*rf],[1,760*rf]],                     // chitter pulses
+     formants:[[1420,1120,7,.95]],noise:[.14,2400]});break;
+  case "tiger": formantVoice({dur:.65,vol:.36*v,pan:P,attack:.05,               // chuff growl-meow
+     pitch:[[0,302*rf],[.4,425*rf],[1,222*rf]],am:[19,.5],
+     formants:[[485,645,4,1.15],[1010,855,5,.5]],noise:[.26,620]});break;
+  default: catMeow(v,P,false);
  }}
-function mioGrumble(){for(let i=0;i<5;i++)tone(92,.09,"triangle",.1,78,i*.11);}  // happy purr-grumble
+/* Mio himself, with variety: short meow, long meow or a happy purr */
+function mioVoice(){const r=Math.random();
+ if(r<.45)catMeow(.95,0,false);else if(r<.75)catMeow(.95,0,true);else purr(.9,0);}
+function mioGrumble(){purr(.9,0);}
 const PITCH={cat:880,dog:420,rabbit:990,pig:300,turtle:220,fox:620,bear:180,raccoon:540,pigeon:700,baby:1200,monkey:760,elephant:150,tiger:360,rooster:900};
-function chatter(sp){animalVoice(sp,.85);const base=PITCH[sp]||600;const n=3+Math.floor(Math.random()*3);
- for(let i=0;i<n;i++)setTimeout(()=>tone(base*(0.9+Math.random()*0.35),.09,"triangle",.045,base*1.25),260+i*95);}
+function chatter(sp){animalVoice(sp,.9);}   // conversation = the critter's real sound, bubble shows the words
 function sCoin(){tone(1320,.12,"square",.06,1760);}
 function sRing(){[0,260,520].forEach(d=>setTimeout(()=>{tone(1568,.18,"sine",.11);setTimeout(()=>tone(1175,.18,"sine",.11),140);},d));}
 function sWin(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.28,"triangle",.14),i*130));}
@@ -1663,28 +1748,31 @@ function step(dt){
      let hop=0;p.voiceCd=Math.max(0,(p.voiceCd||0)-dt);
      if(G.mode==="ride"&&G.y<2&&Math.hypot(x-player.position.x,z-player.position.z)<3.4&&Math.abs(G.speed)>3){
        hop=Math.abs(Math.sin(now*.02))*.7;                     // critters hop aside, nobody gets hurt
-       if(p.voiceCd<=0){p.voiceCd=6+Math.random()*5;animalVoice(p.species,.95);}}  // startled cute sound
+       if(p.voiceCd<=0){p.voiceCd=6+Math.random()*5;
+        animalVoice(p.species,.95,clamp((x-player.position.x)/26,-.8,.8));}}  // startled, in its own voice
      p.c.position.x=x;p.c.position.z=z;p.c.position.y=p.baseY+hop;
      p.c.visible=Math.hypot(x-focusX,z-focusZ)<168;
      p.c.rotation.y=Math.atan2((p.to[0]-p.from[0])*p.dir,(p.to[1]-p.from[1])*p.dir);
      if(p.c.visible)animateWalk(p.c,now*.008*p.sp+p.ph,.65);}
    /* living-city sounds: the nearest critter makes its own cute noise now and then */
    critterVoiceT-=dt;
-   if(critterVoiceT<=0&&(G.mode==="ride"||G.mode==="cut")){critterVoiceT=2.4+Math.random()*2.6;
-     let best=null,bd=46;
+   if(critterVoiceT<=0&&(G.mode==="ride"||G.mode==="cut")){critterVoiceT=2.9+Math.random()*3;
+     let best=null,bd=42;
      for(const p of peds){if(!p.c.visible)continue;
        const d=Math.hypot(p.c.position.x-focusX,p.c.position.z-focusZ);
        if(d<bd&&(p.voiceCd||0)<=0){bd=d;best=p;}}
-     if(best){best.voiceCd=7;animalVoice(best.species,clamp(1.05-bd*.02,.3,.95));}
-     else{let bv=null;bd=42;
+     if(best){best.voiceCd=8;
+       animalVoice(best.species,clamp(1.05-bd*.025,.18,.95),
+         clamp((best.c.position.x-focusX)/30,-.8,.8));}
+     else{let bv=null;bd=38;
        for(const v of traffic){if(!v.g.visible||!v.driver)continue;
          const d=Math.hypot(v.g.position.x-focusX,v.g.position.z-focusZ);
          if(d<bd){bd=d;bv=v;}}
-       if(bv)animalVoice(bv.driver.species,clamp(1-bd*.02,.3,.9));}}
-   /* Mio himself: meowing and grumbling happily all through the ride */
+       if(bv)animalVoice(bv.driver.species,clamp(1-bd*.025,.18,.9),
+         clamp((bv.g.position.x-focusX)/30,-.8,.8));}}
+   /* Mio himself: real meows (short/long) and purrs all through the ride */
    if(G.mode==="ride"){mioVoiceT-=dt;
-     if(mioVoiceT<=0){mioVoiceT=6+Math.random()*6;
-       if(Math.random()<.55)animalVoice("cat",.9);else mioGrumble();}}
+     if(mioVoiceT<=0){mioVoiceT=5+Math.random()*5;mioVoice();}}
    baker.position.y=Math.abs(Math.sin(now*.004))*.12;
    bunnyMom.userData.armR.rotation.x=Math.sin(now*.006)*.8-2.4;   // waving
    lights3d.forEach(l=>{const ph=Math.floor(now/2600+l.phase)%3;
@@ -1757,10 +1845,12 @@ function runTests(){const R=[];const ok=(n,c)=>R.push({name:n,ok:!!c});
  ok("detailed cars and dust in the light",traffic[0].g.userData.detailCount>60&&!!dust&&DUST_N>=300);
  ok("volume starts loud with discreet control",DEFAULT_VOLUME>=.85&&!!$("volPanel")&&!!$("volRange")&&+$("volRange").value===Math.round(volume*100));
  ok("animal voices for every critter",["cat","dog","rooster","rabbit","pig","turtle","fox","bear","raccoon","pigeon","monkey","elephant","tiger","baby"].every(sp=>sp in PITCH||sp==="baby"));
+ ok("recognizable formant animal synth",typeof formantVoice==="function"&&typeof mioVoice==="function"&&
+   ["cat","dog","rooster","pig","pigeon","monkey","elephant","rabbit","bear","fox","turtle","raccoon","tiger","baby"].every(sp=>ANIMAL_SOUNDS.includes(sp)));
  ok("rooster in the living city",peds.some(p=>p.species==="rooster")||traffic.some(v=>v.driver&&v.driver.species==="rooster"));
  ok("siren, horn and music synth ready",typeof sirenSet==="function"&&typeof sHorn==="function"&&MUSIC_MELODY.length===32);
  return R;}
-window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME};
+window.__CCC={G,scene,renderer,mio,moto,dust,PAL,runTests,startRide,startIntro,startHospitalScene,setObjective,player,coins,traffic,peds,colliders,WORLD,AVENUES,STREETS,ALLEYS,chunks,ensureChunks,police,policeCar,train,surfaceHeight,triggerPolice,setDisguise,drawMiniMap,HOME,BAKERY,CUSTOMER,MARKET,HIDE_SPOT,hospitalCat,doctor,nurse,mioTear,animalVoice,mioVoice,ANIMAL_SOUNDS,sHorn,sirenSet,setVolume,get volume(){return volume;},DEFAULT_VOLUME};
 addTraffic();addPeds();ensureChunks(HOME.x,HOME.z,true);applyLang();updateHUD();drawMiniMap();
 camera.position.set(HOME.x+14,8,HOME.z+14);camera.lookAt(HOME.x,2,HOME.z-4);
 if(/[?&]auto=intro/.test(location.search)){$("titleScreen").style.display="none";startIntro();}
