@@ -151,3 +151,13 @@
   quatro, gatinha/médico/enfermeira prontos, diálogos da nova história EN/PT).
 - Fidelidade honesta: Mio ~84% da referência dele; cenário ~84% do ar do Main Street.
   Não é 100%; quem decide é Wilson jogando. Nenhuma vitrine publicada.
+
+## 30/12/2026 (23:49) — faixa do hospital compacta no canto esquerdo
+
+- Ludmila jogou e reclamou que a faixa "Conta do hospital paga hoje!" estava
+  grande no meio da tela, tomando conta e tirando a concentração do jogo.
+- Wilson pediu bem menorzinha, bem no canto esquerdo, junto com os outros
+  quadradinhos (moedas, dinheiro, mapinha). Ajuste só de tamanho/posição:
+  chip do hospital compacto (largura máxima curta, fonte menor, texto quebrando
+  em linhas dentro do quadradinho), valendo para a meta e para a conta paga,
+  em EN e PT. Gameplay, história e textos intactos.
